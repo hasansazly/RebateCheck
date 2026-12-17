@@ -53,3 +53,13 @@ The first 12 steps above describe 0.1.0. Its published GitHub release subsequent
 - **13 · controls** — The baseline passed 58 checks. Seven new checks first failed because controls were unsupported. Independent amounts and counts now gate HTML, JSON, CSV and browser reviews. All seven passed, 65 cumulative. The header-only and large-total tests cover zero rows and sums beyond the per-row limit.
 - **14 · memo review** — Six new tests initially found an unavailable command and API. All six now pass, 71 cumulative. Two validated exports can be checked separately. The suite includes a one-cent gap across 9,300 large split amounts, repeated memo IDs across branches and exact source references.
 - **15 · equivalence** — The reader-count regression test observed six readers for three files. All seven checks now pass, 78 cumulative. Compared 100 development batches both with and without approvals against 0.1.0, including JSON ordering, plus hand-crafted edge cases. One reader per file is used during parsing. The browser still reads headers separately for interactive mapping.
+- **16 · release study** — Seven checks passed, 85 cumulative. The development comparison exercised the four sizes on a distinct seed. After review, the candidate and study were locked in commit 63a4b18. The one new draw reproduced 600 reports and 1,386 review items. The previous release remains unchanged. See [results](BENCHMARK_020.md) for raw timings, ties and losses.
+
+| Step | Command | Checks |
+|---|---|---:|
+| 13 | `python3 -m unittest -v tests.test_13_controls` | 7 |
+| 14 | `python3 -m unittest -v tests.test_14_memos` | 6 |
+| 15 | `python3 -m unittest -v tests.test_15_equivalence` | 7 |
+| 16 | `python3 -m unittest -v tests.test_16_study` | 7 |
+
+Run `python3 tools/verify.py` for all 16 steps. The historical 0.1.0 manifest is checked against exact archived app files in an isolated temporary tree using `python3 -m benchmarks.history`. The original freeze module intentionally rejects modified applications. The 0.2.0 replay is `python3 -m benchmarks.v020`. Hosted jobs are tracked in [GitHub Actions](https://github.com/hasansazly/RebateCheck/actions/workflows/test.yml).

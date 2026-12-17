@@ -44,6 +44,8 @@ These runs used Python 3.12.16, Linux x86-64 and NumPy 2.3.5. Nine timed repetit
 
 ## Reproduce and audit
 
+For the current source checkout, run `python3 -m benchmarks.history` to reconstruct and verify this historical measurement. The commands below describe the [0.1.0 tag](https://github.com/hasansazly/RebateCheck/tree/v0.1.0). See [the new comparison](BENCHMARK_020.md) for 0.2.0.
+
 Run these commands in the project root. The first needs no additional packages. The second prints the development comparison. The third checks the complete project after installing the build prerequisites.
 
     python3 -m benchmarks.freeze

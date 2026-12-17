@@ -1,0 +1,117 @@
+{
+  "seed": "324777406f4ce472e69c5af3659325ea",
+  "batches": 600,
+  "records": 34392,
+  "clean": 120,
+  "scores": {
+    "all_notes": {
+      "tp": 1386,
+      "fp": 1328,
+      "fn": 0,
+      "precision": 0.5106853352984525,
+      "recall": 1.0,
+      "f1": 0.6760975609756098
+    },
+    "ignore_notes": {
+      "tp": 1157,
+      "fp": 0,
+      "fn": 229,
+      "precision": 1.0,
+      "recall": 0.8347763347763347,
+      "f1": 0.9099488792764452
+    },
+    "configured": {
+      "tp": 1386,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 1386,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 1068,
+        "fp": 1328,
+        "fn": 0,
+        "precision": 0.44574290484140233,
+        "recall": 1.0,
+        "f1": 0.6166281755196305
+      },
+      "ignore_notes": {
+        "tp": 839,
+        "fp": 0,
+        "fn": 229,
+        "precision": 1.0,
+        "recall": 0.7855805243445693,
+        "f1": 0.8799160985841636
+      },
+      "configured": {
+        "tp": 1068,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 1068,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true,
+  "identical_reports": 600,
+  "controls": {
+    "accepted": 120,
+    "omission": 120,
+    "substitution": 120
+  }
+}

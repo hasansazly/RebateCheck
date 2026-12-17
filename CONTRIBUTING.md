@@ -4,4 +4,4 @@ A useful bug report includes a five-row fictional example and the precise expect
 
 Keep the financial core deterministic and free of network calls. Keep optional benchmark libraries out of app dependencies. For an improvement, compare with the frozen results and describe any lost coverage. Preserve the historical scorecard and seed. Use a new version and untouched evaluation data before making a fresh performance claim. Never edit historical checksums as a way to make a test pass.
 
-A change to the live engine should keep historical measurements reproducible at the tagged release. See docs/BENCHMARK.md for the difference between replaying a measurement and checking new code.
+A change to the live engine should keep historical measurements reproducible at the tagged release. See [the current study](docs/BENCHMARK_020.md) for the difference between replaying a measurement and checking new code.

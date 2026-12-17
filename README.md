@@ -1,12 +1,24 @@
 # RebateCheck
 
-Find missing supplier credits, unexpected amounts and unmatched ledger entries before month-end close. Run the comparison on your own machine with three CSV exports.
+Reconcile supplier credits against claims and ledger postings before month-end close. Open any difference to see the exact CSV records behind it.
+
+[![Tests](https://github.com/hasansazly/RebateCheck/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/hasansazly/RebateCheck/actions/workflows/test.yml) · [Downloads](https://github.com/hasansazly/RebateCheck/releases) · [User guide](docs/USAGE.md) · [Benchmarks](docs/BENCHMARK_020.md)
 
 **Local browser and CLI** · Python 3.11+ · No runtime packages, account or API key · MIT
 
 ![Two line discrepancies disappear inside matching $200 totals](docs/assets/offsets.svg)
 
 Try the example in the graphic with <code>python3 -m rebatecheck check examples/offsets</code>. Both lines need review, while two ledger entries correctly settle the $200 memo.
+
+## Choose your review
+
+| What you have | What you can check | Try it on synthetic files |
+|---|---|---|
+| Claims, supplier responses and ledger postings | Claim lines and memo balances | `python3 -m rebatecheck check rebatecheck/sample` |
+| Responses and postings only | Issued memos against ledger postings | `python3 -m rebatecheck memos rebatecheck/sample` |
+| Independent counts and dollar totals as well | Reject exports that fail those controls | `python3 -m rebatecheck check rebatecheck/sample --controls examples/controls.json` |
+
+The controls matter when the same invoice line goes missing from every export. The remaining amounts can balance perfectly. Use counts and totals obtained separately from the source system. [See the format and limits](docs/USAGE.md#independent-export-controls).
 
 ## Try it in one minute
 
@@ -50,9 +62,15 @@ For an installed command in a virtual environment, run the following from the so
 
 ## Evidence and limits
 
-See the [measured results](docs/BENCHMARK.md), [frozen study design](docs/PROTOCOL.md), [open-source comparison](docs/OPEN_COMPARISON.md) and [instructions for running a real comparison](docs/EXTERNAL.md). The benchmark uses synthetic inputs. It makes no claims about commercial platforms, labor savings or recoverable revenue.
+On the largest synthetic case of 29,399 records, **0.2.0 reduced median full-report time by 46.7%** against 0.1.0, from 313.35 to 166.96 ms. Peak Python allocations fell by 48.1%. The complete reports agreed on all 600 fresh batches.
 
-This first release covers one completed period of positive USD credits. It does not read native ERP backups, calculate contractual eligibility, submit claims, change a ledger or discover a transaction omitted from every file. It does not use a language model.
+With the same approved-note policy, RebateCheck and the reference both flagged all 1,386 planted items. All grouped memo methods tied on accuracy. RebateCheck was faster than the tested pandas, csv-diff and reconcile workflows on prevalidated rows. With CSV parsing included, pandas was faster on the largest input and csv-diff was faster on the smallest.
+
+[Full results and losses](docs/BENCHMARK_020.md) · [Study design](docs/STUDY_020.md) · [Ten codebases reviewed](docs/SOURCE_REVIEW.md) · [How to compare real outputs](docs/EXTERNAL.md)
+
+These results cover a deterministic simulation. No commercial product, customer savings or recoverable revenue was measured.
+
+The checker covers one completed period of positive USD credits. It does not read native ERP backups, calculate contractual eligibility, submit claims, change a ledger or reconstruct a transaction omitted from every file. It does not use a language model.
 
 ## Run every acceptance check
 
@@ -61,6 +79,6 @@ The app itself uses the Python standard library. Testing the installer needs mod
     python -m pip install -U pip "setuptools>=77" wheel
     python tools/verify.py
 
-The [12 prompts](docs/PROMPTS.md) each have a dedicated suite. The [build record](docs/BUILD_PROGRESS.md) lists what ran. Additional real open-source tools are optional for independent comparison. The manual release workflow builds downloadable artifacts without publishing them.
+The [16 prompts](docs/PROMPTS.md) each have a dedicated suite. The [build record](docs/BUILD_PROGRESS.md) lists what ran. Additional real open-source tools are optional for independent comparison. The manual release workflow builds downloadable artifacts without publishing them.
 
 [Usage](docs/USAGE.md) · [Security](SECURITY.md) · [Contribute a test](CONTRIBUTING.md) · [License](LICENSE)
