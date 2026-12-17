@@ -231,6 +231,21 @@ The earlier prototype compared grand totals, claim totals and line checks on 24 
 
 **Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
 
+### Prompt 15 · Reduce repeated work without changing evidence
+
+**Start when** — Prompt 14 verified.
+
+1. Profile the existing implementation on development data. Measure parsing and matching separately. Never use a sealed seed for optimization.
+2. Validate each table with one CSV reader, retain strict controls and scope any shared strings to one import. Preserve custom mappings and exact identifiers.
+3. Use one claim per validated key. Preserve every split response, approval count, reason code and source position. Order findings deterministically without sorting matched keys.
+4. Differentially compare new and previous reports, including mixed statuses, orphan events, Unicode, reversed columns and invalid fields. Keep regression tests for duplicate parsing and bounded caching.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_15_equivalence
+
+**Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
+
 ## Handoff record
 
 Use one entry per stage. Include the stage number, test command, observed test count, unresolved caveats, evidence path and next action. If everything is complete, run the release checks from the archive before declaring success. On a later run, preserve completed work and resume only an unfinished or newly requested task.

@@ -1,29 +1,17 @@
 """Compare claims to supplier responses, then issued memos to the ledger."""
 from collections import defaultdict
-
-import json
 import hashlib
-
-from .inputs import FIELDS, clean
+import json
 from operator import itemgetter
 
+from .inputs import FIELDS, clean
 
-def usd(n):
-    return ('-' if n < 0 else '') + f'{abs(n)//100}.{abs(n)%100:02d}'
-
-
-def key(r):
-    return (r['supplier'],r['branch'],r['claim'],r['line'])
-
-
+key = itemgetter("supplier", "branch", "claim", "line")
 memo = itemgetter("supplier", "branch", "memo")
 
 
-def index(rows, fn):
-    result=defaultdict(list)
-    for r in rows:
-        result[fn(r)].append(r)
-    return result
+def usd(n):
+    return ("-" if n < 0 else "") + f"{abs(n)//100}.{abs(n)%100:02d}"
 
 
 def total(rows):
@@ -107,40 +95,62 @@ def check_memos(batch):
     return report
 
 
-def reconcile(batch,policy=None):
+def claim_findings(claims, responses, rules):
+    # One request per key is guaranteed by input validation. Only responses split.
+    replies = defaultdict(list)
+    for row in responses:
+        replies[key(row)].append(row)
+    findings = []
+    suppressed = 0
+    for claim in claims:
+        ref = key(claim)
+        events = replies.pop(ref, None)
+        if not events:
+            findings.append(finding("request_vs_issued", ref, ["no_response"], [claim], []))
+            continue
+        issued = 0
+        statuses = set()
+        wrong_sku = review_note = False
+        for row in events:
+            if row["sku"] != claim["sku"]:
+                wrong_sku = True
+            if row["status"] != "ISSUED":
+                statuses.add(row["status"].lower())
+                continue
+            issued += row["amount"]
+            if row["reason"]:
+                if row["reason"] in rules.get(ref[0], ()):
+                    suppressed += 1
+                else:
+                    review_note = True
+        reasons = ["sku_mismatch"] if wrong_sku else []
+        reasons.extend(sorted(statuses))
+        if review_note:
+            reasons.append("supplier_note")
+        if issued and issued != claim["amount"]:
+            reasons.append("issued_below_request" if issued < claim["amount"] else "issued_above_request")
+        if reasons:
+            findings.append(finding("request_vs_issued", ref, reasons, [claim], events))
+    for ref, events in replies.items():
+        findings.append(finding("request_vs_issued", ref, ["no_request"], [], events))
+    findings.sort(key=itemgetter("key"))
+    return findings, suppressed
+
+
+def reconcile(batch, policy=None):
     policy = {} if policy is None else policy
     rules = policy_rules(policy)
-    policy_id = hashlib.sha256(json.dumps(policy,sort_keys=True).encode()).hexdigest()
-    suppressed = 0
-    a,b,c = (batch.rows[k] for k in FIELDS)
-    requested = index(a,key)
-    replies = index(b,key)
-    flags=[]
-    for k in sorted(set(requested)|set(replies)):
-        x,y=requested[k],replies[k]
-        reasons=[]
-        if not x:
-            reasons.append('no_request')
-        elif not y:
-            reasons.append('no_response')
-        else:
-            if any(r['sku']!=x[0]['sku'] for r in y):
-                reasons.append('sku_mismatch')
-            reasons.extend(sorted({r['status'].lower() for r in y if r['status']!='ISSUED'}))
-            notes = [r['reason'] for r in y if r['status']=='ISSUED' and r['reason']]
-            routine = rules.get(k[0], ())
-            suppressed += sum(n in routine for n in notes)
-            if any(n not in routine for n in notes):
-                reasons.append('supplier_note')
-            if total(x)!=total(y) and not all(r['status']!='ISSUED' for r in y):
-                reasons.append('issued_below_request' if total(x)>total(y) else 'issued_above_request')
-        if reasons:
-            flags.append(finding("request_vs_issued", k, reasons, x, y))
+    policy_id = hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest()
+    claims, responses, postings = (batch.rows[k] for k in FIELDS)
+    flags, suppressed = claim_findings(claims, responses, rules)
     flags.extend(memo_findings(batch))
-    return dict(**({"controls": batch.controls} if batch.controls is not None else {}),
-                result='REVIEW' if flags else 'NO_DIFFERENCE_FOUND',
-                totals_usd=dict(requested=usd(total(a)),issued=usd(total(b)),posted=usd(total(c))),
-                rows={name:len(batch.rows[name]) for name in FIELDS}, exceptions=flags,
-                input_sha256=batch.hashes, mapping=batch.mapping,
-                policy_sha256=policy_id,approved_note_events=suppressed,
-                caveat='Differences are review items, never confirmed recoveries. Do not total the exception amounts.')
+    report = dict(result="REVIEW" if flags else "NO_DIFFERENCE_FOUND",
+                  totals_usd=dict(requested=usd(total(claims)), issued=usd(total(responses)),
+                                  posted=usd(total(postings))),
+                  rows={name: len(batch.rows[name]) for name in FIELDS}, exceptions=flags,
+                  input_sha256=batch.hashes, mapping=batch.mapping,
+                  policy_sha256=policy_id, approved_note_events=suppressed,
+                  caveat="Differences are review items, never confirmed recoveries. Do not total the exception amounts.")
+    if batch.controls is not None:
+        report["controls"] = batch.controls
+    return report

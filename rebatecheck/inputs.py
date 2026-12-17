@@ -64,13 +64,14 @@ def config(raw):
 def cents(value):
     if not AMOUNT.fullmatch(value):
         raise ValueError("Expected unsigned USD with up to two decimals")
+    if len(value) >= 4 and value[-3] == ".":
+        return int(value.replace(".", ""))
     dollars, _, part = value.partition(".")
     return int(dollars)*100 + int(part.ljust(2,"0"))
 
 
 def clean(s):
-    return (len(s)<=1024 and s.strip()==s and
-            not CONTROL.search(s))
+    return len(s) <= 1024 and s.strip() == s and (s.isprintable() or not CONTROL.search(s))
 
 
 def reader(raw, table):
@@ -82,21 +83,22 @@ def reader(raw, table):
         raise ValueError(f"{table}.csv must be UTF-8") from exc
 
 
-def headers(raw, tables=FIELDS):
-    if set(raw) != set(tables):
-        raise ValueError("Provide these input tables: " + ", ".join(tables))
-    result = {}
-    for table, blob in raw.items():
-        try:
-            head = next(reader(blob,table),[])
-        except csv.Error as exc:
-            raise ValueError(f"{table}.csv contains an invalid header") from exc
-        if not 1<=len(head)<=80 or any(not h or not clean(h) or len(h)>128 for h in head):
-            raise ValueError(f"{table}.csv requires 1–80 nonempty, clean column names")
-        if len({h.casefold() for h in head})!=len(head):
-            raise ValueError(f"{table}.csv has duplicate column names")
-        result[table] = head
-    return result
+def _header(source, table):
+    try:
+        head = next(source, [])
+    except csv.Error as exc:
+        raise ValueError(f"{table}.csv contains an invalid header") from exc
+    if not 1 <= len(head) <= 80 or any(not h or not clean(h) or len(h) > 128 for h in head):
+        raise ValueError(f"{table}.csv requires 1–80 nonempty, clean column names")
+    if len({h.casefold() for h in head}) != len(head):
+        raise ValueError(f"{table}.csv has duplicate column names")
+    return head
+
+
+def headers(raw):
+    if raw.keys() != FIELDS.keys():
+        raise ValueError("Provide claims, responses and postings")
+    return {name: _header(reader(blob, name), name) for name, blob in raw.items()}
 
 
 def default_mapping(heads):
@@ -115,13 +117,27 @@ def positions(table, head, mapping):
     return {key:head.index(mapping[key]) for key in FIELDS[table]}
 
 
-def validate(table,row):
-    for field,value in row.items():
-        optional = table=="responses" and field in ("memo","reason")
-        if not clean(value) or (not optional and not value):
-            raise ValueError(f"Missing or invalid {field}")
+def _record(table, columns, values, known):
+    row = {}
     money = MONEY_FIELD[table]
-    row["amount"] = cents(row.pop(money))
+    # Reuse already validated, nonempty strings only within this import.
+    # Do not intern arbitrary identifiers in a process-wide cache.
+    for field, value in zip(columns, values):
+        if field == money:
+            amount = cents(value)
+            continue
+        cached = known.get(value)
+        if cached is not None:
+            value = cached
+        elif not value:
+            if table != "responses" or field not in ("memo", "reason"):
+                raise ValueError(f"Missing or invalid {field}")
+        elif not clean(value):
+            raise ValueError(f"Missing or invalid {field}")
+        elif len(known) < 4096 and len(value) <= 128:
+            known[value] = value
+        row[field] = value
+    row["amount"] = amount
     if table=="responses":
         if row["status"]=="ISSUED":
             if not row["memo"] or row["amount"]<=0:
@@ -133,6 +149,7 @@ def validate(table,row):
             raise ValueError("Unsupported status, expected ISSUED, HOLD or REJECTED")
     elif row["amount"]<=0:
         raise ValueError("Use positive amounts")
+    return row
 
 
 def check_controls(tables, controls):
@@ -169,39 +186,47 @@ def parse_memos(raw, mapping=None, *, controls=None):
 
 
 def _parse(raw, names, mapping, controls):
-    heads = headers(raw, names)
-    if mapping is None:
-        mapping=default_mapping(heads)
-        if any(len(heads[k])!=len(FIELDS[k]) for k in names):
-            raise ValueError("Unexpected column count. Confirm extra columns with a mapping.")
-    if not isinstance(mapping,dict) or set(mapping)!=set(names):
+    if set(raw) != set(names):
+        raise ValueError("Provide these input tables: " + ", ".join(names))
+    if mapping is not None and (not isinstance(mapping, dict) or set(mapping) != set(names)):
         raise ValueError("Mapping must name exactly the selected input tables")
-    tables,hashes={},{}
-    for table,head in heads.items():
-        fields=positions(table,head,mapping[table])
-        hashes[table+".csv"]=hashlib.sha256(raw[table]).hexdigest()
-        rows=tables[table]=[]
-        ids=set()
-        source=reader(raw[table],table)
-        next(source)
+    tables, hashes, selected = {}, {}, {}
+    known = {}
+    for table in names:
+        blob = raw[table]
+        source = reader(blob, table)
+        head = _header(source, table)
+        columns = FIELDS[table]
+        if mapping is None:
+            if len(head) != len(columns):
+                raise ValueError("Unexpected column count. Confirm extra columns with a mapping.")
+            selected[table] = {name: name for name in columns}
+        else:
+            selected[table] = mapping[table]
+        fields = positions(table, head, selected[table])
+        ordered = list(fields.values()) == list(range(len(columns)))
+        select = None if ordered else itemgetter(*fields.values())
+        hashes[table + ".csv"] = hashlib.sha256(blob).hexdigest()
+        rows = tables[table] = []
+        identify = IDENTITY[table]
+        ids = set()
         try:
             for values in source:
                 if not values:
                     continue
-                if len(rows)>=MAX_ROWS:
+                if len(rows) >= MAX_ROWS:
                     raise ValueError("More than 25,000 records")
-                if len(values)!=len(head):
+                if len(values) != len(head):
                     raise ValueError("Column count differs from header")
-                row={name:values[idx] for name,idx in fields.items()}
-                validate(table,row)
-                key=IDENTITY[table](row)
+                row = _record(table, columns, select(values) if select else values, known)
+                key = identify(row)
                 if key in ids:
                     raise ValueError("repeated identifier within supplier and branch")
                 ids.add(key)
-                row["source"]=f"{table}.csv record {len(rows)+1}"
+                row["source"] = f"{table}.csv record {len(rows)+1}"
                 rows.append(row)
-        except (ValueError,csv.Error) as exc:
+        except (ValueError, csv.Error) as exc:
             raise ValueError(f"{table}.csv record {len(rows)+1} — {exc}") from exc
     if "claims" in tables and not tables["claims"]:
         raise ValueError("A batch must include at least one claim")
-    return Batch(tables, hashes, mapping, check_controls(tables, controls))
+    return Batch(tables, hashes, selected, check_controls(tables, controls))
