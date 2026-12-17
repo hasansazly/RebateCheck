@@ -246,6 +246,21 @@ The earlier prototype compared grand totals, claim totals and line checks on 24 
 
 **Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
 
+### Prompt 16 · Measure the new release once and publish all outcomes
+
+**Start when** — Prompt 15 verified.
+
+1. Review the published comparison plan and the source of each pinned comparator. Run the complete timing harness on development data. Validate output keys before accepting elapsed times.
+2. Verify all frozen protocol hashes. Commit a new hash manifest covering the application, adapters, generator, reference implementations and scoring. Review the digest before a single release draw.
+3. Run 600 batches and all 15 rounds at every declared size. Report the 120 matched controls, 240 corrupted sets and all timing outcomes, including losses, ties and inconclusive comparisons. Never tune against the release draw.
+4. Recompute deterministic results in a clean checkout. Verify stored sample counts and medians, packaging, source provenance and the published methods. Record untested conditions.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_16_study
+
+**Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
+
 ## Handoff record
 
 Use one entry per stage. Include the stage number, test command, observed test count, unresolved caveats, evidence path and next action. If everything is complete, run the release checks from the archive before declaring success. On a later run, preserve completed work and resume only an unfinished or newly requested task.
