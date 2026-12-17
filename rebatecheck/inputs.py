@@ -13,6 +13,7 @@ FIELDS = {
     "responses": "supplier branch claim line sku event status memo issued_usd reason".split(),
     "postings": "supplier branch memo posting posted_usd".split(),
 }
+MEMO_TABLES = ("responses", "postings")
 MONEY_FIELD = {name: next(c for c in cols if c.endswith("_usd")) for name, cols in FIELDS.items()}
 IDENTITY = {
     "claims": itemgetter("supplier","branch","claim","line"),
@@ -34,9 +35,9 @@ class Batch:
     controls: dict | None = None
 
 
-def read_files(folder):
+def read_files(folder, tables=FIELDS):
     raw = {}
-    for table in FIELDS:
+    for table in tables:
         with (Path(folder) / (table + ".csv")).open("rb") as stream:
             raw[table] = stream.read(MAX_FILE+1)
     return raw
@@ -81,9 +82,9 @@ def reader(raw, table):
         raise ValueError(f"{table}.csv must be UTF-8") from exc
 
 
-def headers(raw):
-    if set(raw)!=set(FIELDS):
-        raise ValueError("Provide claims, responses and postings")
+def headers(raw, tables=FIELDS):
+    if set(raw) != set(tables):
+        raise ValueError("Provide these input tables: " + ", ".join(tables))
     result = {}
     for table, blob in raw.items():
         try:
@@ -100,7 +101,7 @@ def headers(raw):
 
 def default_mapping(heads):
     return {name:{k:k if k in heads[name] else "" for k in columns}
-            for name,columns in FIELDS.items()}
+            for name,columns in FIELDS.items() if name in heads}
 
 
 def positions(table, head, mapping):
@@ -159,13 +160,22 @@ def check_controls(tables, controls):
 
 
 def parse(raw, mapping=None, *, controls=None):
-    heads=headers(raw)
+    return _parse(raw, FIELDS, mapping, controls)
+
+
+def parse_memos(raw, mapping=None, *, controls=None):
+    """Validate exactly the two exports used for memo reconciliation."""
+    return _parse(raw, MEMO_TABLES, mapping, controls)
+
+
+def _parse(raw, names, mapping, controls):
+    heads = headers(raw, names)
     if mapping is None:
         mapping=default_mapping(heads)
-        if any(len(heads[k])!=len(FIELDS[k]) for k in FIELDS):
+        if any(len(heads[k])!=len(FIELDS[k]) for k in names):
             raise ValueError("Unexpected column count. Confirm extra columns with a mapping.")
-    if not isinstance(mapping,dict) or set(mapping)!=set(FIELDS):
-        raise ValueError("Mapping requires exactly three input tables")
+    if not isinstance(mapping,dict) or set(mapping)!=set(names):
+        raise ValueError("Mapping must name exactly the selected input tables")
     tables,hashes={},{}
     for table,head in heads.items():
         fields=positions(table,head,mapping[table])
@@ -192,6 +202,6 @@ def parse(raw, mapping=None, *, controls=None):
                 rows.append(row)
         except (ValueError,csv.Error) as exc:
             raise ValueError(f"{table}.csv record {len(rows)+1} — {exc}") from exc
-    if not tables["claims"]:
+    if "claims" in tables and not tables["claims"]:
         raise ValueError("A batch must include at least one claim")
     return Batch(tables, hashes, mapping, check_controls(tables, controls))

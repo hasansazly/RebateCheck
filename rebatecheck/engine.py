@@ -5,6 +5,7 @@ import json
 import hashlib
 
 from .inputs import FIELDS, clean
+from operator import itemgetter
 
 
 def usd(n):
@@ -15,8 +16,7 @@ def key(r):
     return (r['supplier'],r['branch'],r['claim'],r['line'])
 
 
-def memo(r):
-    return (r['supplier'],r['branch'],r['memo'])
+memo = itemgetter("supplier", "branch", "memo")
 
 
 def index(rows, fn):
@@ -44,6 +44,69 @@ def policy_rules(policy):
     return rules
 
 
+def finding(stage, ref, reasons, left, right):
+    left_sum, right_sum = total(left), total(right)
+    rows = left + right
+    return dict(stage=stage, key=list(ref), flags=reasons,
+                left_usd=usd(left_sum), right_usd=usd(right_sum),
+                left_minus_right_usd=usd(left_sum - right_sum),
+                source_records=[row["source"] for row in rows],
+                details=[dict({k: v for k, v in row.items() if k != "amount"},
+                              usd=usd(row["amount"])) for row in rows])
+
+
+def memo_deltas(batch):
+    """Signed cents per unmatched memo in a validated Batch. Never round totals."""
+    balances = {}
+    for row in batch.rows["responses"]:
+        if row["status"] == "ISSUED":
+            ref = memo(row)
+            balances[ref] = balances.get(ref, 0) + row["amount"]
+    for row in batch.rows["postings"]:
+        ref = memo(row)
+        balances[ref] = balances.get(ref, 0) - row["amount"]
+    return {ref: net for ref, net in balances.items() if net}
+
+
+def memo_findings(batch):
+    # Keep evidence lists only for the keys that need them.
+    deltas = memo_deltas(batch)
+    if not deltas:
+        return
+    issued, posted = defaultdict(list), defaultdict(list)
+    for row in batch.rows["responses"]:
+        if row["status"] == "ISSUED" and (ref := memo(row)) in deltas:
+            issued[ref].append(row)
+    for row in batch.rows["postings"]:
+        ref = memo(row)
+        if ref in deltas:
+            posted[ref].append(row)
+    for ref in sorted(deltas):
+        left, right = issued[ref], posted[ref]
+        reason = ("no_supplier_memo" if not left else "posting_not_found" if not right else
+                  "posted_below_memo" if deltas[ref] > 0 else "posted_above_memo")
+        yield finding("issued_vs_posted", ref, [reason], left, right)
+
+
+def check_memos(batch):
+    """Two-file report. A balanced memo says nothing about the original claim."""
+    issued = total(batch.rows["responses"])
+    posted = total(batch.rows["postings"])
+    if not (issued or posted):
+        raise ValueError("No issued credits or postings to compare")
+    findings = list(memo_findings(batch))
+    report = dict(scope="issued_vs_posted",
+                  result="REVIEW" if findings else "NO_MEMO_DIFFERENCE_FOUND",
+                  totals_usd={"issued": usd(issued), "posted": usd(posted)},
+                  rows={t: len(batch.rows[t]) for t in ("responses", "postings")},
+                  exceptions=findings, input_sha256=batch.hashes, mapping=batch.mapping,
+                  caveat="Only issued memos and postings were compared. Claims, holds, "
+                         "rejections and supplier notes have not been reviewed.")
+    if batch.controls is not None:
+        report["controls"] = batch.controls
+    return report
+
+
 def reconcile(batch,policy=None):
     policy = {} if policy is None else policy
     rules = policy_rules(policy)
@@ -52,16 +115,7 @@ def reconcile(batch,policy=None):
     a,b,c = (batch.rows[k] for k in FIELDS)
     requested = index(a,key)
     replies = index(b,key)
-    issued = index((r for r in b if r['status']=='ISSUED'),memo)
-    posted = index(c,memo)
     flags=[]
-    def flag(stage, ref, reasons, left, right):
-        flags.append(dict(stage=stage, key=list(ref), flags=reasons,
-            left_usd=usd(total(left)), right_usd=usd(total(right)),
-            left_minus_right_usd=usd(total(left)-total(right)),
-            source_records=[r['source'] for r in left+right],
-            details=[dict({k:v for k,v in r.items() if k!='amount'}, usd=usd(r['amount']))
-                     for r in left+right]))
     for k in sorted(set(requested)|set(replies)):
         x,y=requested[k],replies[k]
         reasons=[]
@@ -81,13 +135,8 @@ def reconcile(batch,policy=None):
             if total(x)!=total(y) and not all(r['status']!='ISSUED' for r in y):
                 reasons.append('issued_below_request' if total(x)>total(y) else 'issued_above_request')
         if reasons:
-            flag('request_vs_issued',k,reasons,x,y)
-    for k in sorted(set(issued)|set(posted)):
-        x,y=issued[k],posted[k]
-        if not x or not y or total(x)!=total(y):
-            reason = ('no_supplier_memo' if not x else 'posting_not_found' if not y else
-                      'posted_below_memo' if total(x)>total(y) else 'posted_above_memo')
-            flag('issued_vs_posted',k,[reason],x,y)
+            flags.append(finding("request_vs_issued", k, reasons, x, y))
+    flags.extend(memo_findings(batch))
     return dict(**({"controls": batch.controls} if batch.controls is not None else {}),
                 result='REVIEW' if flags else 'NO_DIFFERENCE_FOUND',
                 totals_usd=dict(requested=usd(total(a)),issued=usd(total(b)),posted=usd(total(c))),

@@ -216,6 +216,21 @@ The earlier prototype compared grand totals, claim totals and line checks on 24 
 
 **Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
 
+### Prompt 14 · Reconcile two exports when claims are unavailable
+
+**Start when** — Prompt 13 verified.
+
+1. Use the same strict validators for the supplier response and posting files. Keep the existing three-file command strict. Reject entirely empty comparisons.
+2. Add a JSON memo command. Accept independent counts and sums and explicit column mappings. State the narrower scope even when all memos agree.
+3. Aggregate integer cents by supplier, branch and memo. Collect original source details only for unmatched keys. Exercise split postings and a one-cent discrepancy above a 64-bit aggregate.
+4. Compare full and memo-only results. Recheck missing sides, hold exclusion, duplicate IDs, provenance, ordering and CLI exits.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_14_memos
+
+**Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
+
 ## Handoff record
 
 Use one entry per stage. Include the stage number, test command, observed test count, unresolved caveats, evidence path and next action. If everything is complete, run the release checks from the archive before declaring success. On a later run, preserve completed work and resume only an unfinished or newly requested task.
