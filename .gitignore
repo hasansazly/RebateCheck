@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.egg-info/
+dist/
+build/
+*.zip
+.env
+private/
+reports/
+# Customer exports must stay private. Check in only documented synthetic fixtures.
+*.csv
+!benchmarks/original/example/*.csv
+!rebatecheck/sample/*.csv
+!examples/offsets/*.csv
+!examples/review.csv
+review.json
+review.html
+!examples/review.json
+!examples/review.html

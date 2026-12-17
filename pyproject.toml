@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rebatecheck"
+version = "0.1.0"
+description = "Read-only reconciliation of claims, supplier credits and ledger postings"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "RebateCheck contributors"}]
+dependencies = []
+
+[project.scripts]
+rebatecheck = "rebatecheck.__main__:main"
+
+[tool.setuptools]
+packages = ["rebatecheck"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+rebatecheck = ["style.css", "sample/*.csv"]

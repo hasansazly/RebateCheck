@@ -1,0 +1,6 @@
+supplier,branch,claim,line,sku,event,status,memo,issued_usd,reason
+M1,NE,001,01,LAMP,R1,ISSUED,CR01,1200.00,
+M1,NE,001,02,WIRE,R2,ISSUED,CR01,600.00,
+M1,NE,001,03,PANEL,R3,HOLD,,0.00,documentation requested
+M1,SW,001,01,LAMP,R4,ISSUED,CR01,350.00,
+M1,SW,001,02,PANEL,R5,ISSUED,CR02,200.00,

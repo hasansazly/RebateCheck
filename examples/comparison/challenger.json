@@ -1,0 +1,4 @@
+{
+  "example":{"findings":[["claim","M1","NE","001","02"],["claim","M1","NE","001","03"],["memo","M1","SW","CR02"]],"minutes":15},
+  "clean":{"findings":[],"minutes":5}
+}

@@ -1,0 +1,29 @@
+Synthetic batches, designed with the rules. No competitor was tested.
+Grand totals             6/16 reviews found, 0/8 clean batches flagged
+Claim and memo totals    11/16 reviews found, 0/8 clean batches flagged
+Line and memo rules      16/16 reviews found, 0/8 clean batches flagged
+Batch,expected_review,grand_total,grouped,line_and_memo
+simple,False,False,False,False
+reordered,False,False,False,False
+split ledger posting,False,False,False,False
+several lines one memo,False,False,False,False
+line split over memos,False,False,False,False
+same claim different branch,False,False,False,False
+decimal display,False,False,False,False
+same memo different supplier,False,False,False,False
+partial short credit,True,True,True,True
+no supplier response,True,True,True,True
+missing posting,True,True,True,True
+hold,True,True,True,True
+reject,True,True,True,True
+one cent higher,True,True,True,True
+offsetting line errors,True,False,False,True
+wrong item,True,False,False,True
+changed line id,True,False,False,True
+wrong claim id,True,False,True,True
+misdirected memo,True,False,True,True
+posting other branch,True,False,True,True
+swapped ledger amounts,True,False,True,True
+supplier note with matching totals,True,False,False,True
+swapped item links,True,False,False,True
+credit other supplier,True,False,True,True

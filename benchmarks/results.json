@@ -1,0 +1,111 @@
+{
+  "seed": "9628aa245ebf73b815959e632403bd5c",
+  "batches": 400,
+  "records": 23005,
+  "clean": 80,
+  "scores": {
+    "all_notes": {
+      "tp": 933,
+      "fp": 864,
+      "fn": 0,
+      "precision": 0.5191986644407346,
+      "recall": 1.0,
+      "f1": 0.6835164835164835
+    },
+    "ignore_notes": {
+      "tp": 769,
+      "fp": 0,
+      "fn": 164,
+      "precision": 1.0,
+      "recall": 0.8242229367631297,
+      "f1": 0.9036427732079906
+    },
+    "configured": {
+      "tp": 933,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 933,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 730,
+        "fp": 864,
+        "fn": 0,
+        "precision": 0.45796737766624845,
+        "recall": 1.0,
+        "f1": 0.6282271944922547
+      },
+      "ignore_notes": {
+        "tp": 566,
+        "fp": 0,
+        "fn": 164,
+        "precision": 1.0,
+        "recall": 0.7753424657534247,
+        "f1": 0.8734567901234568
+      },
+      "configured": {
+        "tp": 730,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 730,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true
+}

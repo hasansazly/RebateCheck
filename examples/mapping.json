@@ -1,0 +1,29 @@
+{
+  "claims": {
+    "supplier": "supplier",
+    "branch": "branch",
+    "claim": "claim",
+    "line": "line",
+    "sku": "sku",
+    "requested_usd": "requested_usd"
+  },
+  "responses": {
+    "supplier": "supplier",
+    "branch": "branch",
+    "claim": "claim",
+    "line": "line",
+    "sku": "sku",
+    "event": "event",
+    "status": "status",
+    "memo": "memo",
+    "issued_usd": "issued_usd",
+    "reason": "reason"
+  },
+  "postings": {
+    "supplier": "supplier",
+    "branch": "branch",
+    "memo": "memo",
+    "posting": "posting",
+    "posted_usd": "posted_usd"
+  }
+}

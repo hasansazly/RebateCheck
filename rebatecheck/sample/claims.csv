@@ -1,0 +1,6 @@
+supplier,branch,claim,line,sku,requested_usd
+M1,NE,001,01,LAMP,1200.00
+M1,NE,001,02,WIRE,800.00
+M1,NE,001,03,PANEL,750.00
+M1,SW,001,01,LAMP,350.00
+M1,SW,001,02,PANEL,200.00

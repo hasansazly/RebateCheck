@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="heading desc">
+<title id="heading">Two line differences with matching totals</title>
+<desc id="desc">Requested credits of $120 and $80 were issued as $110 and $90. Both totals are $200. The two differences are plus and minus ten dollars.</desc>
+<rect width="1200" height="630" rx="22" fill="#103933"/>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="60" y="44" width="39" height="39" rx="11" fill="#a9efc3"/>
+<path d="M70 64l7 7 13-16" stroke="#103933" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="114" y="73" fill="white" font-weight="700" font-size="26">RebateCheck</text>
+<text x="1140" y="72" fill="#b2d3c4" font-size="19" text-anchor="end">Open source   /   Local CSV review</text>
+<text x="59" y="162" fill="#ffffff" font-size="54" font-weight="700" letter-spacing="-1.8">The totals match. Do the lines?</text>
+<rect x="60" y="207" width="1080" height="305" rx="20" fill="#f6fbf8"/>
+<g fill="#44665e" font-weight="600" font-size="17" letter-spacing="1.3">
+<text x="99" y="256">CLAIM LINE</text><text x="532" y="256" text-anchor="end">REQUESTED</text>
+<text x="795" y="256" text-anchor="end">ISSUED</text><text x="1098" y="256" text-anchor="end">DIFFERENCE</text>
+</g>
+<path d="M95 278H1104 M95 350H1104 M95 421H1104" stroke="#c3d5cb" stroke-width="1.2"/>
+<g fill="#173d36" font-size="25">
+<text x="99" y="325">01   ·   Lamps</text><text x="99" y="395">02   ·   Wire</text>
+<text x="99" y="478" font-weight="700">Total</text>
+<g font-family="DejaVu Sans Mono, monospace" text-anchor="end">
+<text x="532" y="325">$120</text><text x="795" y="325">$110</text>
+<text x="532" y="395">$80</text><text x="795" y="395">$90</text>
+<rect x="977" y="291" width="125" height="47" rx="10" fill="#fbe3ba"/><rect x="977" y="361" width="125" height="47" rx="10" fill="#fbe3ba"/>
+<g fill="#804104" font-weight="700"><text x="1073" y="324">+$10</text><text x="1073" y="394">−$10</text></g>
+<g font-weight="700"><text x="532" y="478">$200</text><text x="795" y="478">$200</text><text x="1098" y="478">$0</text></g>
+</g></g>
+<text x="60" y="581" fill="#b5eecb" font-size="23" font-weight="600">2 lines to review</text>
+<text x="1140" y="581" text-anchor="end" fill="#d5e7de" font-size="19">Synthetic example   ·   Requested minus issued</text>
+</g></svg>

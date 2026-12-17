@@ -1,0 +1,109 @@
+{
+  "result": "REVIEW",
+  "totals_usd": {
+    "requested": "3300.00",
+    "issued": "2350.00",
+    "posted": "2150.00"
+  },
+  "rows": {
+    "claims": 5,
+    "responses": 5,
+    "postings": 3
+  },
+  "exceptions": [
+    {
+      "stage": "request_vs_issued",
+      "key": [
+        "M1",
+        "NE",
+        "001",
+        "02"
+      ],
+      "flags": [
+        "issued_below_request"
+      ],
+      "left_usd": "800.00",
+      "right_usd": "600.00",
+      "left_minus_right_usd": "200.00",
+      "source_records": [
+        "claims.csv record 2",
+        "responses.csv record 2"
+      ],
+      "details": [
+        {
+          "sku": "WIRE"
+        },
+        {
+          "sku": "WIRE",
+          "event": "R2",
+          "status": "ISSUED",
+          "reason": "",
+          "memo": "CR01"
+        }
+      ]
+    },
+    {
+      "stage": "request_vs_issued",
+      "key": [
+        "M1",
+        "NE",
+        "001",
+        "03"
+      ],
+      "flags": [
+        "hold"
+      ],
+      "left_usd": "750.00",
+      "right_usd": "0.00",
+      "left_minus_right_usd": "750.00",
+      "source_records": [
+        "claims.csv record 3",
+        "responses.csv record 3"
+      ],
+      "details": [
+        {
+          "sku": "PANEL"
+        },
+        {
+          "sku": "PANEL",
+          "event": "R3",
+          "status": "HOLD",
+          "reason": "documentation requested",
+          "memo": ""
+        }
+      ]
+    },
+    {
+      "stage": "issued_vs_posted",
+      "key": [
+        "M1",
+        "SW",
+        "CR02"
+      ],
+      "flags": [
+        "posting_not_found"
+      ],
+      "left_usd": "200.00",
+      "right_usd": "0.00",
+      "left_minus_right_usd": "200.00",
+      "source_records": [
+        "responses.csv record 5"
+      ],
+      "details": [
+        {
+          "sku": "PANEL",
+          "event": "R5",
+          "status": "ISSUED",
+          "reason": "",
+          "memo": "CR02"
+        }
+      ]
+    }
+  ],
+  "caveat": "Differences are review items, never confirmed recoveries. Do not total the exception amounts.",
+  "input_sha256": {
+    "claims.csv": "3a94239372b9ec57e7ee1428e74bf5a2b9b78b8e5afff13be681d051565b9208",
+    "responses.csv": "cf072de8ad0f51149cc36c22522c9364fcc446d87bb1aafd0e131acb08268287",
+    "postings.csv": "e905d3cf6e7352f4f0e0007a72e685ebab0327221c944260d27b16fd9139637a"
+  }
+}

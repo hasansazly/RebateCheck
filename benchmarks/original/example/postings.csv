@@ -1,0 +1,4 @@
+supplier,branch,memo,posting,posted_usd
+M1,NE,CR01,P1,1000.00
+M1,NE,CR01,P2,800.00
+M1,SW,CR01,P3,350.00

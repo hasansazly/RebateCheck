@@ -1,0 +1,23 @@
+{
+  "files": {
+    "benchmarks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmarks/compare.py": "4679886f664b91f22b16d7c8ccae8754186bee43cfc5c63e63479b58f83b3390",
+    "benchmarks/external.py": "68fde08a64c807ab7f53e9829f0825955e74d8be6992e453207b5d06e4a17a16",
+    "benchmarks/freeze.py": "1f4d2dc063fc7dcc98c1835a4c6236df01c1322cfb87553cbfde319dab4309bb",
+    "benchmarks/protocol.py": "6fb63acb09dc6472196549743e8abcdce62fb3e01795662d640716d98e7c4d01",
+    "benchmarks/run.py": "299ee90f501221d886d8db5ed822907fcd473b3ed81b1a9ca3fd418b8efa2311",
+    "docs/OPEN_COMPARISON.md": "d0f33d95ea966dd67862c6e72119ddf51a0e043bf8adb63ec50fadced7f76554",
+    "docs/PROTOCOL.md": "e99addae2fd2d096700bf84ac25cf585ced71a5bf8e43c631f93c0434edbf35e",
+    "examples/note-policy.json": "5a4104589f03715f4992703f1afbf8d67421343a764ae77485e9b22b522ce4ab",
+    "rebatecheck/__init__.py": "3d0171871dd5a0bb7dee0cca108b366479b70cc1640087f97739dc02e6e90769",
+    "rebatecheck/__main__.py": "b297df98510125ea1289c4871279c17a2e34b8567a4e0b859097a44c1822b055",
+    "rebatecheck/engine.py": "0b3dfd4c8ec57ddff4014ce04771c4b9938b530c36f18b69dd00ce78954cca8e",
+    "rebatecheck/inputs.py": "4495add431e1931759b8a32d3c078e5a3a2415d57ec0ca387e57c37ea806f05d",
+    "rebatecheck/reports.py": "cb55b21a1ca265b3b32af3052ac3fd98c45aeb263979537ff4db19fa1d43b0d9",
+    "rebatecheck/sample/claims.csv": "3a94239372b9ec57e7ee1428e74bf5a2b9b78b8e5afff13be681d051565b9208",
+    "rebatecheck/sample/postings.csv": "e905d3cf6e7352f4f0e0007a72e685ebab0327221c944260d27b16fd9139637a",
+    "rebatecheck/sample/responses.csv": "cf072de8ad0f51149cc36c22522c9364fcc446d87bb1aafd0e131acb08268287",
+    "rebatecheck/style.css": "12e5411be8473aa74334f942fd74598cec72e4b5204bc72501fd40d5ab89520e",
+    "rebatecheck/web.py": "46d4c442f01c59201694549482ae364d20eecba2cc27d91f09aa6b1c2c43cc25"
+  }
+}

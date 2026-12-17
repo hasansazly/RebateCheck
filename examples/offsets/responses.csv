@@ -1,0 +1,3 @@
+supplier,branch,claim,line,sku,event,status,memo,issued_usd,reason
+M1,NE,002,01,LAMPS,E1,ISSUED,CM17,110.00,
+M1,NE,002,02,WIRE,E2,ISSUED,CM17,90.00,

@@ -1,0 +1,44 @@
+"""Optional browser integration check. Uses the synthetic sample only."""
+from pathlib import Path
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright,expect
+
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+from rebatecheck.web import make_server
+
+
+def check(browser,width):
+    with make_server() as server:
+        thread=threading.Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        tab=browser.new_page(viewport={"width":width,"height":900})
+        try:
+            tab.goto("http://"+server.host+"/?key="+server.token)
+            tab.get_by_role("button",name="Run demo").click()
+            expect(tab.get_by_text("3 items need review")).to_be_visible()
+            tab.get_by_text("View 2 source records").first.click()
+            expect(tab.get_by_text("claims.csv record 2",exact=True)).to_be_visible()
+            with tab.expect_download() as event:
+                tab.get_by_text("Review CSV",exact=True).click()
+            assert b"issued_below_request" in event.value.path().read_bytes()
+            tab.get_by_text("Discard batch",exact=True).click()
+            for key in ("claims","responses","postings"):
+                tab.locator(f'input[name="{key}"]').set_input_files(root/"rebatecheck/sample"/(key+".csv"))
+            tab.get_by_role("button",name="Check columns").click()
+            expect(tab.get_by_role("heading",name="Confirm columns")).to_be_visible()
+            tab.get_by_role("button",name="Compare records").click()
+            expect(tab.get_by_text("Short credit",exact=True)).to_be_visible()
+            assert tab.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        finally:
+            tab.close()
+            server.shutdown()
+
+
+if __name__=="__main__":
+    with sync_playwright() as api:
+        with api.chromium.launch() as browser:
+            for size in (390,1280):
+                check(browser,size)

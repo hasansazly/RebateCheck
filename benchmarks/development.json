@@ -1,0 +1,110 @@
+{
+  "batches": 80,
+  "records": 4572,
+  "clean": 16,
+  "scores": {
+    "all_notes": {
+      "tp": 187,
+      "fp": 174,
+      "fn": 0,
+      "precision": 0.518005540166205,
+      "recall": 1.0,
+      "f1": 0.6824817518248175
+    },
+    "ignore_notes": {
+      "tp": 159,
+      "fp": 0,
+      "fn": 28,
+      "precision": 1.0,
+      "recall": 0.8502673796791443,
+      "f1": 0.9190751445086706
+    },
+    "configured": {
+      "tp": 187,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 187,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 145,
+        "fp": 174,
+        "fn": 0,
+        "precision": 0.45454545454545453,
+        "recall": 1.0,
+        "f1": 0.625
+      },
+      "ignore_notes": {
+        "tp": 117,
+        "fp": 0,
+        "fn": 28,
+        "precision": 1.0,
+        "recall": 0.8068965517241379,
+        "f1": 0.8931297709923665
+      },
+      "configured": {
+        "tp": 145,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 145,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 42,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 42,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 42,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 42,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true
+}
