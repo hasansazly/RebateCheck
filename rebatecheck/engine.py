@@ -88,7 +88,8 @@ def reconcile(batch,policy=None):
             reason = ('no_supplier_memo' if not x else 'posting_not_found' if not y else
                       'posted_below_memo' if total(x)>total(y) else 'posted_above_memo')
             flag('issued_vs_posted',k,[reason],x,y)
-    return dict(result='REVIEW' if flags else 'NO_DIFFERENCE_FOUND',
+    return dict(**({"controls": batch.controls} if batch.controls is not None else {}),
+                result='REVIEW' if flags else 'NO_DIFFERENCE_FOUND',
                 totals_usd=dict(requested=usd(total(a)),issued=usd(total(b)),posted=usd(total(c))),
                 rows={name:len(batch.rows[name]) for name in FIELDS}, exceptions=flags,
                 input_sha256=batch.hashes, mapping=batch.mapping,

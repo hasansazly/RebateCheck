@@ -27,10 +27,15 @@ def check(browser,width):
             tab.get_by_text("Discard batch",exact=True).click()
             for key in ("claims","responses","postings"):
                 tab.locator(f'input[name="{key}"]').set_input_files(root/"rebatecheck/sample"/(key+".csv"))
+            if width == 1280:
+                tab.get_by_text("Optional mapping, approved notes and control totals").click()
+                tab.locator('input[name="controls"]').set_input_files(root/"examples/controls.json")
             tab.get_by_role("button",name="Check columns").click()
             expect(tab.get_by_role("heading",name="Confirm columns")).to_be_visible()
             tab.get_by_role("button",name="Compare records").click()
             expect(tab.get_by_text("Short credit",exact=True)).to_be_visible()
+            if width == 1280:
+                expect(tab.get_by_text("Control totals matched", exact=False)).to_be_visible()
             assert tab.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         finally:
             tab.close()

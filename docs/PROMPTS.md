@@ -201,6 +201,21 @@ The earlier prototype compared grand totals, claim totals and line checks on 24 
 
 **Save before proceeding** — Record the changed files, test count, observed result, failure or next step in docs/BUILD_PROGRESS.md. Preserve the working source and continue only once this check passes.
 
+### Prompt 13 · Check independent export totals
+
+**Start when** — Prompt 12 verified.
+
+1. Verify the 0.1.0 checksums. Replay the original candidate in isolation before changing live code. Preserve earlier evidence and fix the new study design.
+2. Reproduce a balanced omission and a same-count substitution. Add independent per-file counts and USD controls to the web and CLI flows. A mismatch stops before reconciliation.
+3. Check strict money, row counts, missing tables, duplicate fields, empty submissions, reset and limits. Keep the optional inputs local and separate from the files they certify.
+4. Preserve the old report without controls. When supplied, show the matched checks in the summary and exports. Verify clean and invalid inputs through actual HTTP and CLI calls.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_13_controls
+
+**Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
+
 ## Handoff record
 
 Use one entry per stage. Include the stage number, test command, observed test count, unresolved caveats, evidence path and next action. If everything is complete, run the release checks from the archive before declaring success. On a later run, preserve completed work and resume only an unfinished or newly requested task.

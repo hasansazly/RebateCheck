@@ -25,6 +25,7 @@ def main():
     check.add_argument("--format",choices=("json","html","csv"),default="json")
     check.add_argument("--mapping",type=Path,help="Column mapping JSON")
     check.add_argument("--policy",type=Path,help="Supplier-approved routine notes JSON")
+    check.add_argument("--controls", type=Path, help="Independent row counts and USD totals JSON")
     web = sub.add_parser("web",help="Start a single-user local browser session")
     web.add_argument("--no-open",action="store_true")
     a = parser.parse_args()
@@ -33,7 +34,7 @@ def main():
         serve(open_browser=not getattr(a,"no_open",False))
         return 0
     try:
-        batch = parse(read_files(a.folder),read_config(a.mapping))
+        batch = parse(read_files(a.folder), read_config(a.mapping), controls=read_config(a.controls))
         report = reconcile(batch,read_config(a.policy))
         sys.stdout.buffer.write(export(report,a.format))
         return int(bool(report["exceptions"]))

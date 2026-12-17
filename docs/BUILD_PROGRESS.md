@@ -45,3 +45,9 @@ Run the commands from the repository root with the [build prerequisites](../READ
 - The [original scenarios](../benchmarks/original/benchmark_results.txt) and the [sealed 400-batch replay](../benchmarks/results.json) reproduce their saved results. The [recorded external comparison](../benchmarks/external-results.json) includes the ungrouped and grouped alternatives. The release verifier checks its integrity and median calculations. It does not rerun third-party software.
 - Local QA uses Linux and Python 3.12. The package test builds a wheel without downloading dependencies, installs it into an empty virtual environment and exercises the installed entry point. The HTTP suites use a local server, synthetic forms, uploads, reset and downloads. The macOS launch experience, graphical browser checks and hosted GitHub Actions remain unverified.
 - No engineering steps are pending for this release candidate. A commercial comparison would require actual paired outputs and independent labels. See [the external study procedure](EXTERNAL.md). No commercial or production performance is inferred.
+
+## Version 0.2.0 · development ledger
+
+The first 12 steps above describe 0.1.0. Its published GitHub release subsequently passed the six hosted environments and Chromium. For this upgrade, the original 19-file manifest, source, protocol and evidence remain independently replayable. The study plan is in [STUDY_020.md](STUDY_020.md).
+
+- **13 · controls** — The baseline passed 58 checks. Seven new checks first failed because controls were unsupported. Independent amounts and counts now gate HTML, JSON, CSV and browser reviews. All seven passed, 65 cumulative. The header-only and large-total tests cover zero rows and sums beyond the per-row limit.

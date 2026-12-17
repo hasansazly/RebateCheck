@@ -17,7 +17,7 @@ TITLE = {"claims":"Submitted claims","responses":"Supplier responses","postings"
 HELP = {"claims":"Claim lines and requested amounts.",
         "responses":"Issued credits, holds and rejections.",
         "postings":"Credit memo entries in your ledger."}
-MAX_BODY = 3*inputs.MAX_FILE + 2*inputs.MAX_CONFIG + 32768
+MAX_BODY = 3*inputs.MAX_FILE + 3*inputs.MAX_CONFIG + 32768
 PAGE_SIZE = 50
 
 
@@ -43,10 +43,16 @@ def start(version,error=""):
 <p class="lead">Match claims to supplier responses, then check which credits reached the ledger. Your files stay on this computer.</p>
 {warning(error)}<form method="post" enctype="multipart/form-data" action="/upload">{hidden(version)}
 <div class="uploads">{uploads}</div>
-<details class="box"><summary>Optional mapping and approved notes</summary>
+<details class="box"><summary>Optional mapping, approved notes and control totals</summary>
 <p>Use a saved mapping to match columns. Only include notes a reviewer has approved for an exact supplier. An approved note cannot clear a dollar difference.</p>
 <label>Column mapping JSON<input name="mapping" type="file" accept=".json"></label><br>
-<label>Approved notes JSON<input name="policy" type="file" accept=".json"></label></details>
+<label>Approved notes JSON<input name="policy" type="file" accept=".json"></label>
+<p>To catch incomplete exports, enter row counts and USD totals from a separate source report.
+Use one entry per file, including held and rejected rows. Counts and totals must match exactly.</p>
+<pre>{{"claims": {{"rows": 5, "usd": "3300.00"}},
+ "responses": {{"rows": 5, "usd": "2350.00"}},
+ "postings": {{"rows": 3, "usd": "2150.00"}}}}</pre>
+<label>Independent controls JSON<input name="controls" type="file" accept=".json"></label></details>
 <div class="row"><small>One settled USD period · UTF-8 CSV · Up to 5 MiB and 25,000 rows per file</small>
 <button>Check columns →</button></div></form>
 <div class="box row"><div><h2>Try the sample</h2><p>See a short credit, a hold and a missing posting.</p></div>
@@ -73,7 +79,7 @@ def map_form(state,error=""):
 <div class="eyebrow">02 &nbsp; / &nbsp; Match the fields</div><h1>Confirm columns</h1>
 <p class="lead">Choose each source column once. Extra columns will be ignored. Verify that identifiers retain their leading zeroes.</p>
 {warning(error)}<form method="post" action="/review">{hidden(state.version)}{''.join(boxes)}
-<div class="row"><small>{len(state.policy)} suppliers with a note policy</small><button>Compare records →</button></div></form>
+<div class="row"><small>{len(state.policy)} suppliers with a note policy{" · Control totals required" if state.controls is not None else ""}</small><button>Compare records →</button></div></form>
 <div class="actions">{button("reset",state.version,"Discard batch")}</div>""")
 
 
@@ -100,7 +106,7 @@ class Session:
 
     def clear(self):
         self.version=secrets.token_hex(16)
-        self.raw=self.heads=self.report=self.mapping=self.policy=None
+        self.raw=self.heads=self.report=self.mapping=self.policy=self.controls=None
 
     def view(self):
         if self.report is not None:
@@ -119,7 +125,7 @@ class Session:
             self.mapping={t:{k:fields.get(t+"."+k,"") for k in cols}
                           for t,cols in inputs.FIELDS.items()}
             try:
-                self.report=reconcile(inputs.parse(self.raw,self.mapping),self.policy)
+                self.report=reconcile(inputs.parse(self.raw, self.mapping, controls=self.controls),self.policy)
             except ValueError as exc:
                 return 422,map_form(self,str(exc))
             self.raw=self.heads=None
@@ -137,6 +143,8 @@ class Session:
             self.heads=inputs.headers(self.raw)
             self.policy=inputs.config(fields["policy"]) if fields.get("policy") else {}
             policy_rules(self.policy)
+            if "controls" in fields:
+                self.controls = inputs.config(fields["controls"])
             self.mapping=inputs.default_mapping(self.heads)
             if fields.get("mapping"):
                 mapping=inputs.config(fields["mapping"])
@@ -162,11 +170,16 @@ def form_fields(body,content_type,upload):
             raise ValueError("Malformed upload")
         for entry in msg.iter_parts():
             name=entry.get_param("name",header="content-disposition")
-            if (name not in (*TITLE,"policy","mapping","version") or name in parts or
+            if (name not in (*TITLE,"policy","mapping","controls","version") or name in parts or
                 entry.defects or entry.is_multipart() or entry.get("Content-Transfer-Encoding")):
                 raise ValueError("Unexpected or repeated form field")
             value=entry.get_payload(decode=True)
+            # Browsers submit an unselected file input with an empty filename.
+            if name == "controls" and not value and entry.get_filename() == "":
+                value = None
             parts[name]=value.decode("ascii") if name=="version" else value
+        if parts.get("controls") is None:
+            parts.pop("controls", None)
     else:
         if content_type.split(";")[0]!="application/x-www-form-urlencoded":
             raise ValueError("Expected form data")

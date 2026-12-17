@@ -67,7 +67,11 @@ def review(report,controls="",items=None):
     findings="".join(evidence(x) for x in (rows if items is None else items))
     if not count:
         findings='<article>These checks found no discrepancy. Confirm the files cover the same period and contain every expected record.</article>'
-    provenance=esc(json.dumps({k:report[k] for k in ("input_sha256","mapping","policy_sha256")},indent=2,ensure_ascii=False))
+    audit = {k: report[k] for k in ("input_sha256", "mapping", "policy_sha256")}
+    if "controls" in report:
+        summary += " &nbsp; · &nbsp; Control totals matched"
+        audit["controls"] = report["controls"]
+    provenance = esc(json.dumps(audit, indent=2, ensure_ascii=False))
     return f"""<div class="eyebrow">Reconciliation summary</div><h1>{heading}</h1>
 <p>{summary} &nbsp; · &nbsp; {report['approved_note_events']} approved note events</p>
 <section class="metrics">{cards}</section>
@@ -86,7 +90,8 @@ def flat(report):
     tables=("claims","responses","postings")
     writer.writerow(["stage","supplier","branch","claim","line","memo","flags","left_usd","right_usd",
                      "left_minus_right_usd","evidence","details","claims_sha256","responses_sha256",
-                     "postings_sha256","policy_sha256","caveat"])
+                     "postings_sha256","policy_sha256","caveat"] + (["controls"] if "controls" in report else []))
+    extra = [json.dumps(report["controls"])] if "controls" in report else []
     for item in report["exceptions"]:
         key=item["key"]
         ids=key+[""] if len(key)==4 else key[:2]+["","",key[-1]]
@@ -94,7 +99,7 @@ def flat(report):
                          item["right_usd"],item["left_minus_right_usd"]," | ".join(item["source_records"]),
                          json.dumps(item["details"],ensure_ascii=False),
                          *(report["input_sha256"][name+".csv"] for name in tables),
-                         report["policy_sha256"],report["caveat"]])
+                         report["policy_sha256"],report["caveat"], *extra])
     return buf.getvalue()
 
 

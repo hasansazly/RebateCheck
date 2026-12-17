@@ -1,0 +1,5 @@
+{
+  "claims": {"rows": 5, "usd": "3300.00"},
+  "responses": {"rows": 5, "usd": "2350.00"},
+  "postings": {"rows": 3, "usd": "2150.00"}
+}

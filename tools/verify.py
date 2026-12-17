@@ -6,13 +6,14 @@ import re
 import subprocess
 import sys
 
+STAGES = 13
 ROOT=Path(__file__).resolve().parents[1]
 
 
 def commands(text):
     blocks=re.split(r"^### Prompt ",text,flags=re.M)[1:]
-    if len(blocks)!=12:
-        raise ValueError("Expected 12 ordered prompts")
+    if len(blocks)!=STAGES:
+        raise ValueError(f"Expected {STAGES} ordered prompts")
     result=[]
     for n,block in enumerate(blocks,1):
         matches=re.findall(fr"^    python3 -m unittest -v (tests\.test_{n:02}_[a-z]+)$",block,re.M)
@@ -27,7 +28,7 @@ def commands(text):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--through",type=int,choices=range(1,13),default=12)
+    p.add_argument("--through",type=int,choices=range(1,STAGES+1),default=STAGES)
     through=p.parse_args().through
     modules=commands((ROOT/"docs/PROMPTS.md").read_text(encoding="utf-8"))
     env={**os.environ,"PYTHONDONTWRITEBYTECODE":"1"}

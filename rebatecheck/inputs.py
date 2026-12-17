@@ -31,6 +31,7 @@ class Batch:
     rows: dict
     hashes: dict
     mapping: dict
+    controls: dict | None = None
 
 
 def read_files(folder):
@@ -133,7 +134,31 @@ def validate(table,row):
         raise ValueError("Use positive amounts")
 
 
-def parse(raw,mapping=None):
+def check_controls(tables, controls):
+    """Verify counts and amounts supplied independently of the CSV exports."""
+    if controls is None:
+        return None
+    if not isinstance(controls, dict) or controls.keys() != tables.keys():
+        raise ValueError("Supply independent controls for every input table")
+    matched = {}
+    for name, rows in tables.items():
+        spec = controls[name]
+        if (not isinstance(spec, dict) or spec.keys() != {"rows", "usd"}
+                or type(spec["rows"]) is not int or not 0 <= spec["rows"] <= MAX_ROWS
+                or not isinstance(spec["usd"], str)
+                or not re.fullmatch(r"(?:0|[1-9][0-9]{0,17})[.][0-9]{2}", spec["usd"])):
+            raise ValueError(f"{name}.csv controls require integer rows and exact USD such as 123.45")
+        if spec["rows"] != len(rows):
+            raise ValueError(f"{name}.csv row control expected {spec['rows']}, read {len(rows)}")
+        total = sum(row["amount"] for row in rows)
+        if int(spec["usd"].replace(".", "")) != total:
+            raise ValueError(f"{name}.csv amount control expected {spec['usd']}, "
+                             f"read {total // 100}.{total % 100:02d}")
+        matched[name] = dict(spec)
+    return matched
+
+
+def parse(raw, mapping=None, *, controls=None):
     heads=headers(raw)
     if mapping is None:
         mapping=default_mapping(heads)
@@ -169,4 +194,4 @@ def parse(raw,mapping=None):
             raise ValueError(f"{table}.csv record {len(rows)+1} — {exc}") from exc
     if not tables["claims"]:
         raise ValueError("A batch must include at least one claim")
-    return Batch(tables,hashes,mapping)
+    return Batch(tables, hashes, mapping, check_controls(tables, controls))
