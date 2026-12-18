@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "stage": "issued_vs_posted",
+      "key": ["M1", "SW", "CR02"],
+      "flags": ["posting_not_found"],
+      "left_usd": "200.00", "right_usd": "0.00", "left_minus_right_usd": "200.00",
+      "source_records": ["responses.tsv row 6"]
+    },
+    {
+      "stage": "request_vs_issued",
+      "key": ["M1", "NE", "001", "02"],
+      "flags": ["issued_below_request"],
+      "left_usd": "800.00", "right_usd": "600.00", "left_minus_right_usd": "200.00",
+      "source_records": ["claims.xlsx row 3", "responses.tsv row 3"]
+    },
+    {
+      "stage": "request_vs_issued",
+      "key": ["M1", "NE", "001", "03"],
+      "flags": ["hold"],
+      "left_usd": "750.00", "right_usd": "0.00", "left_minus_right_usd": "750.00",
+      "source_records": ["claims.xlsx row 4", "responses.tsv row 4"]
+    }
+  ]
+}

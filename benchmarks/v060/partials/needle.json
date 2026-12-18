@@ -1,0 +1,266 @@
+{
+  "seed": "f09516bb00152d43fd737a48e097c989",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "pandas_parser_sha256": "5e56d55adb87d3b793dab3c1156163a32760276bc9fbb89b11005b56a47773ef",
+    "csv_diff": "not measured (optional pinned adapter prerequisites unavailable)",
+    "gc_enabled": true,
+    "pythonhashseed": "0",
+    "previous_archive_sha256": "f1bff053249538e601f0fe2ff8f96d6766a97d86ca8ba6056a97e37392374678",
+    "native_sha256": "3afa355a2c9d5848a26571e21eceb6f6ac945e93d00bd80d8e0755089725c153",
+    "compiler": "cc (Debian 14.2.0-19) 14.2.0"
+  },
+  "profile": {
+    "records": 150000,
+    "changes": 2,
+    "panels": {
+      "raw": {
+        "samples_ns": {
+          "candidate": [
+            260382753,
+            259132572,
+            198633991,
+            203274835,
+            239300763,
+            184375765,
+            301942254,
+            201488732,
+            225467999,
+            204941648,
+            212964126,
+            260119145,
+            260011413,
+            235448383,
+            212240463
+          ],
+          "previous": [
+            337984900,
+            294294095,
+            390533305,
+            269990828,
+            351671554,
+            339928363,
+            588188702,
+            441095975,
+            418100738,
+            284159309,
+            303263184,
+            456997254,
+            360700847,
+            302181664,
+            306477154
+          ],
+          "python": [
+            510679568,
+            575386108,
+            586387301,
+            570642986,
+            556471064,
+            525768127,
+            558657433,
+            851710075,
+            652417106,
+            629957918,
+            525367433,
+            677674918,
+            864863350,
+            501449562,
+            504023867
+          ],
+          "pandas": [
+            381364446,
+            402010355,
+            402264592,
+            440342591,
+            374729498,
+            406651307,
+            366356644,
+            435691671,
+            392651933,
+            430393620,
+            383449284,
+            503835610,
+            409236472,
+            357189630,
+            406750176
+          ]
+        },
+        "median_ns": {
+          "candidate": 225467999,
+          "previous": 339928363,
+          "python": 570642986,
+          "pandas": 402264592
+        },
+        "comparisons": {
+          "previous": {
+            "wins": 15,
+            "losses": 0,
+            "outcome": "faster"
+          },
+          "python": {
+            "wins": 15,
+            "losses": 0,
+            "outcome": "faster"
+          },
+          "pandas": {
+            "wins": 15,
+            "losses": 0,
+            "outcome": "faster"
+          }
+        }
+      },
+      "materialized_raw": {
+        "samples_ns": {
+          "candidate": [
+            518393299,
+            475122927,
+            417158633,
+            447371573,
+            488001629,
+            448836856,
+            547638130,
+            367838208,
+            443629689,
+            386572239,
+            403366167,
+            542258803,
+            559056876,
+            469396456,
+            472863532
+          ],
+          "previous": [
+            499888016,
+            516299767,
+            486961535,
+            466300104,
+            455702592,
+            527365062,
+            473385510,
+            471346070,
+            510248990,
+            654622113,
+            640524598,
+            642217605,
+            556565499,
+            543197985,
+            464546621
+          ]
+        },
+        "median_ns": {
+          "candidate": 469396456,
+          "previous": 510248990
+        },
+        "comparisons": {
+          "previous": {
+            "wins": 10,
+            "losses": 5,
+            "outcome": "inconclusive"
+          }
+        }
+      },
+      "full": {
+        "samples_ns": {
+          "candidate": [
+            544667224,
+            573782788,
+            579038104,
+            577113790,
+            566222258,
+            782393867,
+            600980748,
+            790831523,
+            761024700,
+            819082007,
+            973488051,
+            736452787,
+            622282800,
+            689309915,
+            576809758
+          ],
+          "previous": [
+            616276519,
+            577307827,
+            588989963,
+            638662460,
+            626948742,
+            808640167,
+            723947511,
+            1000111193,
+            886478432,
+            688196658,
+            925959231,
+            824447906,
+            773421075,
+            760221573,
+            639316031
+          ]
+        },
+        "median_ns": {
+          "candidate": 622282800,
+          "previous": 723947511
+        },
+        "comparisons": {
+          "previous": {
+            "wins": 13,
+            "losses": 2,
+            "outcome": "faster"
+          }
+        }
+      }
+    },
+    "memory": {
+      "available": true,
+      "samples": {
+        "candidate": [
+          {
+            "available": true,
+            "baseline_kib": 23008,
+            "peak_kib": 54596,
+            "incremental_kib": 31588
+          },
+          {
+            "available": true,
+            "baseline_kib": 23008,
+            "peak_kib": 54592,
+            "incremental_kib": 31584
+          },
+          {
+            "available": true,
+            "baseline_kib": 23012,
+            "peak_kib": 54596,
+            "incremental_kib": 31584
+          }
+        ],
+        "previous": [
+          {
+            "available": true,
+            "baseline_kib": 23012,
+            "peak_kib": 67492,
+            "incremental_kib": 44480
+          },
+          {
+            "available": true,
+            "baseline_kib": 23012,
+            "peak_kib": 67492,
+            "incremental_kib": 44480
+          },
+          {
+            "available": true,
+            "baseline_kib": 23012,
+            "peak_kib": 67496,
+            "incremental_kib": 44484
+          }
+        ]
+      },
+      "median_incremental_kib": {
+        "candidate": 31584,
+        "previous": 44480
+      }
+    },
+    "previous_native_sha256": "b9bccb0cce4f3af7bb223beb4ae584d69caa18579c09b692a106ae9423f37176"
+  }
+}

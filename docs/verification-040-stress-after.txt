@@ -1,0 +1,12 @@
+test_bad_exports (tests.test_21_csv.CsvStress.test_bad_exports) ... ok
+test_control_and_memo_path (tests.test_21_csv.CsvStress.test_control_and_memo_path) ... ok
+test_late_row_limit (tests.test_21_csv.CsvStress.test_late_row_limit) ... ok
+test_mixed_and_mapped (tests.test_21_csv.CsvStress.test_mixed_and_mapped) ... ok
+test_mixed_maximum (tests.test_21_csv.CsvStress.test_mixed_maximum) ... ok
+test_money_lexemes (tests.test_21_csv.CsvStress.test_money_lexemes) ... ok
+test_wide_maximum (tests.test_21_csv.CsvStress.test_wide_maximum) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.033s
+
+OK

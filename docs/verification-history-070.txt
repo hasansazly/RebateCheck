@@ -1,0 +1,891 @@
+{
+  "seed": "9628aa245ebf73b815959e632403bd5c",
+  "batches": 400,
+  "records": 23005,
+  "clean": 80,
+  "scores": {
+    "all_notes": {
+      "tp": 933,
+      "fp": 864,
+      "fn": 0,
+      "precision": 0.5191986644407346,
+      "recall": 1.0,
+      "f1": 0.6835164835164835
+    },
+    "ignore_notes": {
+      "tp": 769,
+      "fp": 0,
+      "fn": 164,
+      "precision": 1.0,
+      "recall": 0.8242229367631297,
+      "f1": 0.9036427732079906
+    },
+    "configured": {
+      "tp": 933,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 933,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 730,
+        "fp": 864,
+        "fn": 0,
+        "precision": 0.45796737766624845,
+        "recall": 1.0,
+        "f1": 0.6282271944922547
+      },
+      "ignore_notes": {
+        "tp": 566,
+        "fp": 0,
+        "fn": 164,
+        "precision": 1.0,
+        "recall": 0.7753424657534247,
+        "f1": 0.8734567901234568
+      },
+      "configured": {
+        "tp": 730,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 730,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true
+}
+{
+  "seed": "324777406f4ce472e69c5af3659325ea",
+  "batches": 600,
+  "records": 34392,
+  "clean": 120,
+  "scores": {
+    "all_notes": {
+      "tp": 1386,
+      "fp": 1328,
+      "fn": 0,
+      "precision": 0.5106853352984525,
+      "recall": 1.0,
+      "f1": 0.6760975609756098
+    },
+    "ignore_notes": {
+      "tp": 1157,
+      "fp": 0,
+      "fn": 229,
+      "precision": 1.0,
+      "recall": 0.8347763347763347,
+      "f1": 0.9099488792764452
+    },
+    "configured": {
+      "tp": 1386,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 1386,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 1068,
+        "fp": 1328,
+        "fn": 0,
+        "precision": 0.44574290484140233,
+        "recall": 1.0,
+        "f1": 0.6166281755196305
+      },
+      "ignore_notes": {
+        "tp": 839,
+        "fp": 0,
+        "fn": 229,
+        "precision": 1.0,
+        "recall": 0.7855805243445693,
+        "f1": 0.8799160985841636
+      },
+      "configured": {
+        "tp": 1068,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 1068,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true,
+  "identical_reports": 600,
+  "controls": {
+    "accepted": 120,
+    "omission": 120,
+    "substitution": 120
+  }
+}
+{
+  "seed": "e2b988b362ec2d310ca6bf546f67a4be",
+  "batches": 1000,
+  "records": 188000,
+  "clean": 200,
+  "balanced_changed": 800,
+  "actions": {
+    "added": 1170,
+    "modified": 2996,
+    "removed": 1170
+  },
+  "scores": {
+    "tp": 5336,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "predictions_sha256": "66a4b2af9de5d4d49aea9b7ef69e338af0d101eee361e5cbb3d6a3cc2ce07228",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "items": 2,
+      "scores": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "cc22330ed6855412adf7e5d59516974c413fbe86cd72de993a6a4b4131f0a7ac",
+      "passed": true
+    },
+    "small": {
+      "records": 1504,
+      "items": 10,
+      "scores": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "846301d6e2a6df6bd9ad293af740e005ea51d65d9a3d228641bbc0be2fc5a910",
+      "passed": true
+    },
+    "medium": {
+      "records": 24064,
+      "items": 180,
+      "scores": {
+        "tp": 180,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "7f0272f8e3fb781366a47b1954ef029ff6a0fc3801528221ef803b53d97a84a6",
+      "passed": true
+    },
+    "dense": {
+      "records": 146876,
+      "items": 8296,
+      "scores": {
+        "tp": 8296,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "f1c50da24497addeeaf0aed373c3bde3563aeced7ed9a398947094b12d361a43",
+      "passed": true
+    },
+    "needle": {
+      "records": 150000,
+      "items": 2,
+      "scores": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "0b13e022061218a771300d9bb60e5f0bb8dae3e8d918c24eafea1377005e7745",
+      "passed": true
+    }
+  },
+  "passed": true
+}
+{
+  "seed": "145435c926da82b96ba8d076bbfddf18",
+  "pairs": 1200,
+  "clean": 240,
+  "records": 245200,
+  "scores": {
+    "tp": 6426,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "groups": {
+    "original": {
+      "tp": 5306,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mixed": {
+      "tp": 1120,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "prediction_sha256": "672f6f7e2141eda2c4e41217bba50a66717df8cd69ae4b801e35d593d5a67667",
+  "report_sha256": "593a52ee658f14d8d5569af8a11b93144cbc73fddb3474a570f8561d24523ec5",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "changes": 2,
+      "report_sha256": "364d7e7a94b4a09d925cc45b626e35a7fb52b2f0ff087185141b2c3f8ac06eaa",
+      "keys_sha256": "0f8481a8824e9894e5d89b02069d10f14ac9f1f11932ccf80a3de7c264b2c619",
+      "file_bytes": [
+        {
+          "claims": 288,
+          "responses": 526,
+          "postings": 311
+        },
+        {
+          "claims": 385,
+          "responses": 695,
+          "postings": 386
+        }
+      ]
+    },
+    "medium": {
+      "records": 24064,
+      "changes": 162,
+      "report_sha256": "59901e21db0db067936faf79dccbc83bb067aa549f2910ba0764c83c1b725fdf",
+      "keys_sha256": "e2e63d56366820402ce2a763e4438f1987ac639e30e33b0e2241505b8776133d",
+      "file_bytes": [
+        {
+          "claims": 121644,
+          "responses": 240343,
+          "postings": 144060
+        },
+        {
+          "claims": 159186,
+          "responses": 313149,
+          "postings": 176929
+        }
+      ]
+    },
+    "dense": {
+      "records": 146876,
+      "changes": 8337,
+      "report_sha256": "08b673b0abfef5aa2384609360ecb2a48abf1c660a0a2a66e143355e13a6a8fe",
+      "keys_sha256": "35690b63b5a4a29c48d17c364f6308523cee9a8b51ee6ac7503542e2d957298b",
+      "file_bytes": [
+        {
+          "claims": 742228,
+          "responses": 1466558,
+          "postings": 879031
+        },
+        {
+          "claims": 973831,
+          "responses": 1912730,
+          "postings": 1081728
+        }
+      ]
+    },
+    "needle": {
+      "records": 150000,
+      "changes": 2,
+      "report_sha256": "d73d1c7fb041cf0005232047cc3e3a73137f2dcc935e484f072bd9caf9141d9f",
+      "keys_sha256": "88f173367528ec9ff7386a3f82d5be87290a509d4d5a51f2167d200cd308d1da",
+      "file_bytes": [
+        {
+          "claims": 953666,
+          "responses": 1544808,
+          "postings": 991161
+        },
+        {
+          "claims": 1219373,
+          "responses": 2010523,
+          "postings": 1213116
+        }
+      ]
+    },
+    "mixed": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "d317e9dc633efa58a92ad9a54f6d7a61e5b1930a35c42ff8a5c77223cca4e090",
+      "keys_sha256": "38a85c78eea175bf30535d3d8276a493573352ff9872d18b450c40a4b55b986d",
+      "file_bytes": [
+        {
+          "claims": 1018710,
+          "responses": 1681119,
+          "postings": 980350
+        },
+        {
+          "claims": 1291844,
+          "responses": 2150427,
+          "postings": 1204375
+        }
+      ]
+    },
+    "wide": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "bd2d4e1b575653da18471428ee89ebd47b5ae3c3bd3cb71b331fc3b7b4435e67",
+      "keys_sha256": "eb5d401cf9c8b8366fa8f2d9057c3a97cd7923c35c08364ee6dfa7f50d0756b6",
+      "file_bytes": [
+        {
+          "claims": 3243813,
+          "responses": 3906266,
+          "postings": 3132660
+        },
+        {
+          "claims": 3516845,
+          "responses": 4375512,
+          "postings": 3356598
+        }
+      ]
+    }
+  },
+  "invalid": {
+    "empty_required": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "long_text": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "leading_space": "postings.csv record 28 \u2014 Missing or invalid memo",
+    "embedded_control": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "quoted_newline": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "wrong_status": "responses.csv record 43 \u2014 Unsupported status, expected ISSUED, HOLD or REJECTED",
+    "unicode_digits": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "exponent": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "oversized_amount": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "precision": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "zero_posting": "postings.csv record 62 \u2014 Use positive amounts",
+    "empty_issued_memo": "responses.csv record 43 \u2014 Issued credit needs a memo and positive amount",
+    "late_duplicate": "claims.csv record 65 \u2014 repeated identifier within supplier and branch",
+    "late_short_row": "claims.csv record 65 \u2014 Column count differs from header",
+    "quote_eof": "claims.csv record 65 \u2014 unexpected end of data",
+    "invalid_utf8": "claims.csv must be UTF-8",
+    "size_limit": "claims.csv needs a header and must be at most 5 MiB",
+    "duplicate_header": "claims.csv has duplicate column names",
+    "bad_mapping": "Mapping must name exactly the selected input tables",
+    "bad_controls": "claims.csv row control expected 0, read 64"
+  },
+  "passed": true
+}
+{
+  "seed": "62be7353824289b85903e87874cc56dd",
+  "pairs": 1500,
+  "clean": 300,
+  "records": 416200,
+  "scores": {
+    "tp": 8163,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "prediction_sha256": "b06eb50acc9956106cf9c6729abbd89af3a0f84eec5415388e0cbb6789b64673",
+  "report_sha256": "efabad02201189007d288ad106924d6f2319b4574207dc2d22c27c3710c12d40",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "changes": 2,
+      "report_sha256": "7bf1e146354ec8f6b42a617f525bc35519bc8f5b819977af2e02a28b6a447284",
+      "keys_sha256": "97a5ef961432f96899c2c853ff3fc2262ddae9a4ee9965ae17eb726313436a7c",
+      "file_bytes": [
+        {
+          "claims": 287,
+          "responses": 525,
+          "postings": 310
+        },
+        {
+          "claims": 383,
+          "responses": 687,
+          "postings": 390
+        }
+      ]
+    },
+    "medium": {
+      "records": 24064,
+      "changes": 192,
+      "report_sha256": "15b11095b6150e0a95d9c5eae4bf4dec8f4a0b3ff5c342baa62ce3f04174f646",
+      "keys_sha256": "c2400703ecf223bcbbc5d697ec1fe8a05d8d1edf5d1dbf814c3f62a726b9f522",
+      "file_bytes": [
+        {
+          "claims": 121667,
+          "responses": 240371,
+          "postings": 144088
+        },
+        {
+          "claims": 159242,
+          "responses": 313219,
+          "postings": 177008
+        }
+      ]
+    },
+    "dense": {
+      "records": 146876,
+      "changes": 8371,
+      "report_sha256": "68d5a368973f2fb60d319342f07c91bbe60fce09b4d8a21805b61835ea09f9d2",
+      "keys_sha256": "62c6d229d9f698fdde679efb343dcaabdf6371f02c14946942ce987009c30733",
+      "file_bytes": [
+        {
+          "claims": 742193,
+          "responses": 1466544,
+          "postings": 879017
+        },
+        {
+          "claims": 973968,
+          "responses": 1912994,
+          "postings": 1081952
+        }
+      ]
+    },
+    "needle": {
+      "records": 150000,
+      "changes": 2,
+      "report_sha256": "13ea23487e7c39b9f1cfaa679764855bb18ed41a6438c506901166785db282df",
+      "keys_sha256": "234e4bbb6f95c43f08881eabca28ba44678387ea81795e495f7a0cb0431f5d46",
+      "file_bytes": [
+        {
+          "claims": 953666,
+          "responses": 1544808,
+          "postings": 991161
+        },
+        {
+          "claims": 1219403,
+          "responses": 2010553,
+          "postings": 1213146
+        }
+      ]
+    },
+    "mixed": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "feaab742d0e36ef3e5061af20d3dc684f4bb4ee679e15fd206836fc0ac9c805d",
+      "keys_sha256": "e1074e200f4d094ef9c35cd1b6959d63065e43fcede80a12dca7476d8ecd852c",
+      "file_bytes": [
+        {
+          "claims": 1018687,
+          "responses": 1681099,
+          "postings": 980330
+        },
+        {
+          "claims": 1291701,
+          "responses": 2150325,
+          "postings": 1204248
+        }
+      ]
+    },
+    "wide": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "1647a7dd5d9ce279b830896a5ca656b93384110516e69641e7d8f0b10d6c4868",
+      "keys_sha256": "5ad262f9d3f4efc695df02e2b4605bab99f95ae6a71e8c4491cdc0773c71d49d",
+      "file_bytes": [
+        {
+          "claims": 3243719,
+          "responses": 3906148,
+          "postings": 3132542
+        },
+        {
+          "claims": 3516768,
+          "responses": 4375413,
+          "postings": 3356496
+        }
+      ]
+    },
+    "hostile": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "05ca6ff1e75f180e4bc1b5bf4bf7f5a588415fade33c646368bd72da24983356",
+      "keys_sha256": "9f6847ab55c11e36406b29fc20009e94f07a6d76c29ca198752c7567580c9a0c",
+      "file_bytes": [
+        {
+          "claims": 3644973,
+          "responses": 2506547,
+          "postings": 1778768
+        },
+        {
+          "claims": 3661299,
+          "responses": 2520706,
+          "postings": 1794689
+        }
+      ]
+    }
+  },
+  "invalid": {
+    "empty_required": "claims.csv record 28 \u2014 Missing or invalid sku",
+    "long_text": "claims.csv record 28 \u2014 Missing or invalid sku",
+    "leading_space": "postings.csv record 56 \u2014 Missing or invalid memo",
+    "embedded_control": "claims.csv record 28 \u2014 Missing or invalid sku",
+    "quoted_newline": "claims.csv record 28 \u2014 Missing or invalid sku",
+    "wrong_status": "responses.csv record 62 \u2014 Unsupported status, expected ISSUED, HOLD or REJECTED",
+    "unicode_digits": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "exponent": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "oversized_amount": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "precision": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "zero_posting": "postings.csv record 62 \u2014 Use positive amounts",
+    "empty_issued_memo": "responses.csv record 62 \u2014 Issued credit needs a memo and positive amount",
+    "late_duplicate": "claims.csv record 65 \u2014 repeated identifier within supplier and branch",
+    "late_short_row": "claims.csv record 65 \u2014 Column count differs from header",
+    "quote_eof": "claims.csv record 65 \u2014 unexpected end of data",
+    "invalid_utf8": "claims.csv must be UTF-8",
+    "size_limit": "claims.csv needs a header and must be at most 5 MiB",
+    "duplicate_header": "claims.csv has duplicate column names",
+    "bad_mapping": "Mapping must name exactly the selected input tables",
+    "bad_controls": "claims.csv row control expected 0, read 64",
+    "wide-invalid-0": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-1": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-2": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-3": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-4": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-5": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-6": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-7": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-8": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-malformed-tail": "claims.csv record 65 \u2014 unexpected end of data",
+    "wide-invalid-utf8-tail": "claims.csv must be UTF-8"
+  },
+  "lexical": {
+    "cases": 6536,
+    "valid": 4927,
+    "invalid": 1609
+  },
+  "passed": true
+}
+{
+  "seed": "f09516bb00152d43fd737a48e097c989",
+  "pairs": 1750,
+  "clean": 350,
+  "records": 522700,
+  "scores": {
+    "tp": 9377,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "prediction_sha256": "0112dc78c4d4ad7f208e3be8803f7ba4245dae82b34d137391ec5d90265281fe",
+  "report_sha256": "72983ef20231678eb9bd1adc0243a713a3a4592d92ed48dcaf18982d54c2a9f5",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "changes": 2,
+      "report_sha256": "78d1fd22e5219cb20e4225b6e58d010dea730e07e889f2847f94ec46e52ef4fc",
+      "keys_sha256": "97a5ef961432f96899c2c853ff3fc2262ddae9a4ee9965ae17eb726313436a7c",
+      "file_bytes": [
+        {
+          "claims": 289,
+          "responses": 527,
+          "postings": 312
+        },
+        {
+          "claims": 386,
+          "responses": 690,
+          "postings": 393
+        }
+      ]
+    },
+    "medium": {
+      "records": 24064,
+      "changes": 186,
+      "report_sha256": "520b80fdf28edec907b3ff0b9e7476175aee9208e7d6d49bda268aa979f56162",
+      "keys_sha256": "6e46aa769498b0332e3edc7c2011681565387c72f12f2b5ba67a6c6c217f23ab",
+      "file_bytes": [
+        {
+          "claims": 121614,
+          "responses": 240320,
+          "postings": 144037
+        },
+        {
+          "claims": 159246,
+          "responses": 313233,
+          "postings": 177032
+        }
+      ]
+    },
+    "dense": {
+      "records": 146876,
+      "changes": 8257,
+      "report_sha256": "1ed618587e2dc240c09a3f814e713b600245c2b00f9a2d8186daee65a2a4ca72",
+      "keys_sha256": "11c0fb20b145a6bf1e6dda4924f96676af138ab767019133003cf6a8fd5c5d10",
+      "file_bytes": [
+        {
+          "claims": 742345,
+          "responses": 1466708,
+          "postings": 879181
+        },
+        {
+          "claims": 973583,
+          "responses": 1912521,
+          "postings": 1081598
+        }
+      ]
+    },
+    "needle": {
+      "records": 150000,
+      "changes": 2,
+      "report_sha256": "1dca15a57d9977ef86b82f9c95ef80f809653f850d6657b89117de98c37e1bc7",
+      "keys_sha256": "b78f98fce3479f77e31fd13526e512c8856fdba3f5c782623bdb0f02f4cbf885",
+      "file_bytes": [
+        {
+          "claims": 953666,
+          "responses": 1544808,
+          "postings": 991161
+        },
+        {
+          "claims": 1219361,
+          "responses": 2010511,
+          "postings": 1213104
+        }
+      ]
+    },
+    "mixed": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "8c095554c79cf62bce4551414c2359a38bac62fd51bd1236509a10a1e24e9298",
+      "keys_sha256": "5af2f6bc3a6e8a80a05dc24017c8a181b565a38faf8a9304920d334edece47d9",
+      "file_bytes": [
+        {
+          "claims": 1018594,
+          "responses": 1681027,
+          "postings": 980258
+        },
+        {
+          "claims": 1291663,
+          "responses": 2150296,
+          "postings": 1204224
+        }
+      ]
+    },
+    "wide": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "d1dfe9b92b46c6c984a5345b7b8c97e642d77ce817296ea705f120e41e266381",
+      "keys_sha256": "3c1a2114008963bffe465d3243e70cef3a6f69a8f8dbafd2e19a050adaf322b3",
+      "file_bytes": [
+        {
+          "claims": 3243829,
+          "responses": 3906275,
+          "postings": 3132669
+        },
+        {
+          "claims": 3516894,
+          "responses": 4375530,
+          "postings": 3356632
+        }
+      ]
+    },
+    "hostile": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "302fb624b515077ad1d27e956ee5cf80020aea5c242115b8525b8b1f09cccd1e",
+      "keys_sha256": "5751df51ccb78188c951a466ae8e70e978e1b5fd6b55998770abbd891d62e30d",
+      "file_bytes": [
+        {
+          "claims": 3645018,
+          "responses": 2506597,
+          "postings": 1778818
+        },
+        {
+          "claims": 3661340,
+          "responses": 2520738,
+          "postings": 1794738
+        }
+      ]
+    },
+    "near_limit": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "3892dec658d6eb59fd713e53130c01904c49b721b298cb52f4d79274d6fa7e30",
+      "keys_sha256": "70cc2a93e6cf6e4c6b483b9ebc20fdb319917a50d0243e7a84b4ea32f8166fd2",
+      "file_bytes": [
+        {
+          "claims": 1096583,
+          "responses": 1824282,
+          "postings": 3582887
+        },
+        {
+          "claims": 1113059,
+          "responses": 1839059,
+          "postings": 3597366
+        }
+      ]
+    }
+  },
+  "invalid": {
+    "empty_required": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "long_text": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "leading_space": "postings.csv record 43 \u2014 Missing or invalid memo",
+    "embedded_control": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "quoted_newline": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "wrong_status": "responses.csv record 14 \u2014 Unsupported status, expected ISSUED, HOLD or REJECTED",
+    "unicode_digits": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "exponent": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "oversized_amount": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "precision": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "zero_posting": "postings.csv record 62 \u2014 Use positive amounts",
+    "empty_issued_memo": "responses.csv record 14 \u2014 Issued credit needs a memo and positive amount",
+    "late_duplicate": "claims.csv record 65 \u2014 repeated identifier within supplier and branch",
+    "late_short_row": "claims.csv record 65 \u2014 Column count differs from header",
+    "quote_eof": "claims.csv record 65 \u2014 unexpected end of data",
+    "invalid_utf8": "claims.csv must be UTF-8",
+    "size_limit": "claims.csv needs a header and must be at most 5 MiB",
+    "duplicate_header": "claims.csv has duplicate column names",
+    "bad_mapping": "Mapping must name exactly the selected input tables",
+    "bad_controls": "claims.csv row control expected 0, read 64",
+    "wide-invalid-0": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-1": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-2": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-3": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-4": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-5": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-6": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-7": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-8": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-malformed-tail": "claims.csv record 65 \u2014 unexpected end of data",
+    "wide-invalid-utf8-tail": "claims.csv must be UTF-8",
+    "dialect-invalid-0": "claims.csv record 65 \u2014 unexpected end of data",
+    "dialect-invalid-1": "claims.csv record 65 \u2014 ',' expected after '\"'",
+    "dialect-invalid-2": "claims.csv record 65 \u2014 ',' expected after '\"'",
+    "dialect-invalid-3": "claims.csv must be UTF-8",
+    "dialect-invalid-4": "claims.csv record 65 \u2014 Column count differs from header",
+    "dialect-invalid-5": "claims.csv record 65 \u2014 unexpected end of data",
+    "dialect-invalid-6": "claims.csv record 65 \u2014 Column count differs from header"
+  },
+  "lexical": {
+    "cases": 6527,
+    "valid": 4919,
+    "invalid": 1608
+  },
+  "grammar": {
+    "cases": 21116,
+    "errors": 6700,
+    "field_limit_cases": 54,
+    "digest": "8f5c29bc23c3fc862554186d77c8b621a9e3d0dde70a061d6688f90f1957bb6f"
+  },
+  "overflow": {
+    "aggregate_cents": 24999999999999975000,
+    "changed": 1
+  },
+  "passed": true
+}
+history OK

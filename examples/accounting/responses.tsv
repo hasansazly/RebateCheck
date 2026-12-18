@@ -1,0 +1,6 @@
+﻿Supplier ID	Branch	Claim ID	Claim Line	SKU	Event ID	Credit Status	Credit Memo No	Issued Amount	Reason
+M1	NE	001	01	LAMP	R1	Issued	CR01	$1,200.00	
+M1	NE	001	02	WIRE	R2	Issued	CR01	$600.00	
+M1	NE	001	03	PANEL	R3	Hold		$0.00	documentation requested
+M1	SW	001	01	LAMP	R4	Issued	CR01	$350.00	
+M1	SW	001	02	PANEL	R5	Issued	CR02	$200.00	

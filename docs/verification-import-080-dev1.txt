@@ -1,0 +1,7 @@
+pure wheel passed mixed XLSX/TSV mapping, controls, HTML, CSV, JSON, missing mapping and earlier export comparison
+native wheel passed mixed XLSX/TSV mapping, controls, HTML, CSV, JSON, missing mapping and earlier export comparison
+Native backend
+14 synthetic batches, 1,050,000 delimited rows, 7 clean batches, 14 expected findings, exact controls and findings passed.
+Pure Python backend
+14 synthetic batches, 1,050,000 delimited rows, 7 clean batches, 14 expected findings, exact controls and findings passed.
+25,000 XLSX claims, exact USD 30000250.00, 25,000 expected missing responses, identifiers, final source location and hash passed

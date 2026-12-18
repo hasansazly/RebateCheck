@@ -13,3 +13,7 @@ Use actual authorized software or the team's current workbook to produce an inde
     python3 -m benchmarks.compare examples/comparison/manifest.json examples/comparison/truth.json examples/comparison/current.json examples/comparison/challenger.json
 
 A suggested pilot target is at least 95% precision, no lower recall, no missed material items at the controller's agreed threshold, and half the analyst minutes per 1,000 lines. The included scorer handles key counts and paired time. Verify materiality and row-normalized time independently with the buyer. Report raw counts per customer, label zero-positive subsets and publish only permitted aggregates. Count credited dollars only once and only after confirmation. RebateCheck does not determine entitlement.
+
+## Evaluating changed records
+
+The scorer above accepts ordinary claim and memo keys only. For a comparison of changes, give both tools the same independently preserved earlier and current exports. Retain every table, action and scoped business key separately. Require an exact key match, including whether a row was added, removed or modified. Record any unstable identifiers or unmapped columns. A second reviewer should classify the reason for a change separately from whether the two versions differ. Treat unmatched evidence as unresolved. A detected edit does not establish that it should be reversed.

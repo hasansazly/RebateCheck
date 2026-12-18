@@ -37,7 +37,36 @@ def page(title,body):
 </main></body></html>"""
 
 
+def change_card(item):
+    supplier, branch, *ids = item["key"]
+    label = {"claims": "Claim", "responses": "Event", "postings": "Posting"}[item["table"]]
+    ident = " · Line ".join(ids)
+    action = item["action"]
+    old = None if action == "added" else item["details"][0]
+    new = None if action == "removed" else item["details"][-1]
+
+    def show(row, field):
+        if row is None:
+            return "Absent"
+        if field.endswith("_usd"):
+            return dollars(row["usd"])
+        return esc(row[field]) if row[field] else "(blank)"
+
+    fields = "".join(f'<li><b>{esc(field)}</b><br>{show(old,field)} → {show(new,field)}</li>'
+                     for field in item["changed_fields"])
+    sources = " · ".join(item["source_records"])
+    # JSON escapes make visually identical Unicode sequences distinguishable.
+    audit = esc(json.dumps(item["details"], indent=2, ensure_ascii=True))
+    return f"""<article><div class="top"><div><small>{esc(supplier)} / {esc(branch)} · {label} {esc(ident)}</small>
+<h3>{label} {action}</h3></div><div class="amount">{dollars(item['left_minus_right_usd'])}
+<small>Earlier minus current</small></div></div>
+<p>Earlier → Current</p><ul>{fields}</ul><p>{esc(sources)}</p>
+<details><summary>View exact source values</summary><pre>{audit}</pre></details></article>"""
+
+
 def evidence(item):
+    if item["stage"] == "reference_vs_current":
+        return change_card(item)
     title=" · ".join(LABELS[flag][0] for flag in item["flags"])
     steps=" ".join(LABELS[flag][1] for flag in item["flags"])
     supplier,branch,*ref=item["key"]
@@ -71,6 +100,10 @@ def review(report,controls="",items=None):
     if "controls" in report:
         summary += " &nbsp; · &nbsp; Control totals matched"
         audit["controls"] = report["controls"]
+    if "reference" in report:
+        count_ref = report["reference"]["changes"]
+        summary += f" &nbsp; · &nbsp; {count_ref:,} record change" + ("" if count_ref == 1 else "s")
+        audit["reference"] = report["reference"]
     provenance = esc(json.dumps(audit, indent=2, ensure_ascii=False))
     return f"""<div class="eyebrow">Reconciliation summary</div><h1>{heading}</h1>
 <p>{summary} &nbsp; · &nbsp; {report['approved_note_events']} approved note events</p>
@@ -88,18 +121,37 @@ def flat(report):
     buf=io.StringIO(newline="")
     writer=csv.writer(buf)
     tables=("claims","responses","postings")
+    reference = report.get("reference")
+
+    def fingerprints(side):
+        by_role = {name.split(".")[0]: digest for name, digest in side["input_sha256"].items()}
+        return [by_role[role] for role in tables]
+
+    original = fingerprints(report)
+    previous = fingerprints(reference) if reference else []
+    changes = (["table", "action", "changed_fields", "event", "posting"] +
+               [f"reference_{name}_sha256" for name in tables]) if reference else []
     writer.writerow(["stage","supplier","branch","claim","line","memo","flags","left_usd","right_usd",
                      "left_minus_right_usd","evidence","details","claims_sha256","responses_sha256",
-                     "postings_sha256","policy_sha256","caveat"] + (["controls"] if "controls" in report else []))
+                     "postings_sha256","policy_sha256","caveat"] + (["controls"] if "controls" in report else []) + changes)
     extra = [json.dumps(report["controls"])] if "controls" in report else []
     for item in report["exceptions"]:
         key=item["key"]
         ids=key+[""] if len(key)==4 else key[:2]+["","",key[-1]]
+        columns = []
+        if reference:
+            table = item.get("table", "")
+            if table in ("responses", "postings"):
+                ids = key[:2] + ["", "", ""]
+            columns = [table, item.get("action", ""), " | ".join(item.get("changed_fields", [])),
+                       safe_cell(key[-1]) if table == "responses" else "",
+                       safe_cell(key[-1]) if table == "postings" else "",
+                       *previous]
         writer.writerow([item["stage"],*map(safe_cell,ids)," | ".join(item["flags"]),item["left_usd"],
                          item["right_usd"],item["left_minus_right_usd"]," | ".join(item["source_records"]),
                          json.dumps(item["details"],ensure_ascii=False),
-                         *(report["input_sha256"][name+".csv"] for name in tables),
-                         report["policy_sha256"],report["caveat"], *extra])
+                         *original,
+                         report["policy_sha256"],report["caveat"], *extra, *columns])
     return buf.getvalue()
 
 

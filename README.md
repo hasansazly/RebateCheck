@@ -1,84 +1,91 @@
 # RebateCheck
 
-Reconcile supplier credits against claims and ledger postings before month-end close. Open any difference to see the exact CSV records behind it.
+Check what you claimed, what suppliers credited and what reached your ledger. RebateCheck links each difference to the original records, even when the grand totals balance.
 
-[![Tests](https://github.com/hasansazly/RebateCheck/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/hasansazly/RebateCheck/actions/workflows/test.yml) · [Downloads](https://github.com/hasansazly/RebateCheck/releases) · [User guide](docs/USAGE.md) · [Benchmarks](docs/BENCHMARK_020.md)
+**0.8.1** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
 
-**Local browser and CLI** · Python 3.11+ · No runtime packages, account or API key · MIT
+[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_070.md) · [Changelog](CHANGELOG.md)
 
 ![Two line discrepancies disappear inside matching $200 totals](docs/assets/offsets.svg)
 
-Try the example in the graphic with <code>python3 -m rebatecheck check examples/offsets</code>. Both lines need review, while two ledger entries correctly settle the $200 memo.
+## Try it locally
 
-## Choose your review
-
-| What you have | What you can check | Try it on synthetic files |
-|---|---|---|
-| Claims, supplier responses and ledger postings | Claim lines and memo balances | `python3 -m rebatecheck check rebatecheck/sample` |
-| Responses and postings only | Issued memos against ledger postings | `python3 -m rebatecheck memos rebatecheck/sample` |
-| Independent counts and dollar totals as well | Reject exports that fail those controls | `python3 -m rebatecheck check rebatecheck/sample --controls examples/controls.json` |
-
-The controls matter when the same invoice line goes missing from every export. The remaining amounts can balance perfectly. Use counts and totals obtained separately from the source system. [See the format and limits](docs/USAGE.md#independent-export-controls).
-
-## Try it in one minute
-
-Unzip the repository. Open Terminal in the folder containing this README and run the following.
+Download and unzip the repository, or clone it with Git. Open a terminal in the folder containing this README.
 
     python3 -m rebatecheck web
 
-Choose **Run demo**. The supplied example has three separate review items.
+Choose **Run demo** to inspect a short credit, a hold and a missing posting. Open **View source records** on any finding. Choose **Discard batch** to clear the session. Use **Run one-cent demo** to compare two copies of the same period.
 
-| Where to look | Evidence | Next step |
+| Posting | Earlier | Current | Earlier minus current |
+|---|---:|---:|---:|
+| P1 | $75.00 | $74.99 | +$0.01 |
+| P2 | $25.00 | $25.01 | −$0.01 |
+| **Total** | **$100.00** | **$100.00** | **$0.00** |
+
+RebateCheck flags both changed entries. Check the period, posting IDs and authorized adjustments before acting.
+
+## Import accounting exports
+
+Select **Accounting exports** to combine flat, single-sheet XLSX workbooks with UTF-8 CSV, semicolon or tab-separated files. The default mode uses strict CSV. Try these [fictional files](examples/accounting) together.
+
+| Input | File | What to verify |
 |---|---|---|
-| Claim 001, line 02, NE | Requested $800, issued $600 | Check the agreed price |
-| Claim 001, line 03, NE | $750 on hold | Verify the requested documents |
-| Memo CR02, SW | $200 issued with no posting in the file | Check whether it posted later |
+| Submitted claims | claims.xlsx | 5 lines requesting $3,300 |
+| Supplier responses | responses.tsv | 5 events with $2,350 issued |
+| Posted credits | postings.xlsx | 3 ledger postings totaling $2,150 |
 
-**Do not add these amounts together.** A difference can reflect timing, a valid rejection or incomplete evidence. No discrepancy by itself establishes a loss or recovery.
+Check the suggested columns, resolve blank selections and confirm the mapping. Choose **Largest absolute difference first** to review the $750 hold before the two $200 differences. Each finding represents a separate question. Adding them together can double-count money.
 
-On macOS you can also use Launch.command with Python installed. For a read-only look, open [the saved report](examples/review.html) locally. A sample is included under [rebatecheck/sample](rebatecheck/sample). No private account is required.
+[View the sample report locally](examples/accounting/sample-review.html) or follow the [step-by-step import guide](docs/ACCOUNTING_IMPORT.md). The QuickBooks, NetSuite and SAP examples describe prepared layouts. See [public sample checks](docs/PUBLIC_SAMPLES.md) for tested field conventions and limitations. Complete customer exports remain unverified.
 
-## Use the command line
+## Command line
 
-    python3 -m rebatecheck check rebatecheck/sample
-    python3 -m rebatecheck check rebatecheck/sample --format html > review.html
-    python3 -m rebatecheck check rebatecheck/sample --format csv > review.csv
+From the project root, run the example that matches your files.
 
-The sample deliberately exits with **1** for review. Exit **0** means no differences found within these checks. Exit **2** means the inputs or command are invalid. Always check the exit code. Redirect only to a new file outside your input directory.
+| Task | Command |
+|---|---|
+| Check strict CSV files | `python3 -m rebatecheck check rebatecheck/sample` |
+| Check supplier memos and postings only | `python3 -m rebatecheck memos rebatecheck/sample` |
+| Compare against an earlier copy | `python3 -m rebatecheck check ../current --against ../earlier` |
+| Draft a mapping for review | `python3 -m rebatecheck suggest examples/accounting` |
 
-For an installed command in a virtual environment, run the following from the source root.
+Run the mixed-format sample with its reviewed mapping and separate control totals.
+
+    python3 -m rebatecheck check examples/accounting --accounting --mapping examples/accounting/mapping.json --controls examples/controls.json --largest-first
+
+The sample exits with **1** for review. For `check` and `memos`, exit **0** means no findings within scope and **2** means invalid input. Choose `--format html` or `--format csv` with `check` for an offline report or a worklist. JSON is the default. Keep outputs private and outside this project.
+
+To check whether an import agrees with a separately reviewed set of findings, run
+
+    python3 -m rebatecheck verify-import examples/accounting --mapping examples/accounting/mapping.json --controls examples/controls.json --expected examples/accounting/expected.json
+
+For this command, **0** means agreement with the supplied expectations. The demo has three findings. **1** means disagreement and **2** means an invalid input or failed control. See [private validation](docs/ACCOUNTING_IMPORT.md#validate-an-import-privately).
+
+## Scope and privacy
+
+- Use one settled period of positive USD credits. Keep text IDs, supplier and branch consistent. Provide detail rows, without formulas or totals. Limits are 5 MiB per file and 25,000 rows per table. Additional [workbook limits](docs/ACCOUNTING_IMPORT.md#supported-inputs) apply.
+- The app reads local files, validates inputs, compares integer cents and records file fingerprints. It never posts a ledger entry or submits a claim. Use independent counts and totals to help detect missing rows.
+- Differences may reflect timing, approved changes or incomplete data. No finding proves a loss. The tool cannot calculate contractual eligibility or reconstruct transactions absent from every file.
+- Use trusted files and keep private exports out of Git, screenshots and issue reports. See [security and retention](SECURITY.md).
+
+## Evidence and reproduction
+
+| Version | Scope | Result |
+|---|---|---|
+| 0.8.0 | [Import development checks](docs/BUILD_PROGRESS.md#prompt-25--release-acceptance) | 14 synthetic batches containing 1,050,000 delimited rows, plus a separate workbook with 25,000 claim rows |
+| 0.7.0 | [Locked CSV comparison](docs/BENCHMARK_070.md) | 13,331 planted changes detected across 1,870 synthetic pairs with zero false alerts or misses |
+| 0.7.0 | [Timing study](docs/STUDY_070.md) | 179 of 180 paired raw CSV measurements faster than three specific pandas and SQLite workflows. Only two of five engineering targets met. The report storm missed both thresholds and tiny raw preflight slowed down. |
+
+The CSV timing study excluded file I/O, report rendering and the new accounting importer. It measured specific workflows on Linux. It does not establish commercial product superiority or real-world savings.
+
+Use a virtual environment to install the package or run verification. The default source checkout works without compilation.
 
     python3 -m venv .venv
     source .venv/bin/activate
+    python -m pip install -U pip "setuptools>=77" wheel
     python -m pip install .
     rebatecheck web
 
-## What happens to a credit?
+For the full source test suite, use `python3 tools/verify.py`. To exercise the optional native backend, run `python3 tools/build_native.py` with a C compiler and repeat the suite. Run `python3 tools/import_stress.py` to repeat the delimited stress checks. The optional spreadsheet generator in `tools/excel_stress.py` requires XlsxWriter. Reproduce the sealed historical checks in isolated directories with `python3 -m benchmarks.v080.history`.
 
-1. Confirm the column mapping separately for each export. The checker validates IDs, statuses and money in integer cents.
-2. Match by supplier, branch, claim and line. A pair of offsetting short and excess credits can share the same grand total.
-3. Group issued credits and ledger entries by supplier, branch and memo. Legitimate split postings can settle one memo.
-4. Open a finding to inspect the source records. Keep a report or export the mapping for next month.
-
-## Evidence and limits
-
-On the largest synthetic case of 29,399 records, **0.2.0 reduced median full-report time by 46.7%** against 0.1.0, from 313.35 to 166.96 ms. Peak Python allocations fell by 48.1%. The complete reports agreed on all 600 fresh batches.
-
-With the same approved-note policy, RebateCheck and the reference both flagged all 1,386 planted items. All grouped memo methods tied on accuracy. RebateCheck was faster than the tested pandas, csv-diff and reconcile workflows on prevalidated rows. With CSV parsing included, pandas was faster on the largest input and csv-diff was faster on the smallest.
-
-[Full results and losses](docs/BENCHMARK_020.md) · [Study design](docs/STUDY_020.md) · [Ten codebases reviewed](docs/SOURCE_REVIEW.md) · [How to compare real outputs](docs/EXTERNAL.md)
-
-These results cover a deterministic simulation. No commercial product, customer savings or recoverable revenue was measured.
-
-The checker covers one completed period of positive USD credits. It does not read native ERP backups, calculate contractual eligibility, submit claims, change a ledger or reconstruct a transaction omitted from every file. It does not use a language model.
-
-## Run every acceptance check
-
-The app itself uses the Python standard library. Testing the installer needs modern build tools. With a virtual environment activated, run the following.
-
-    python -m pip install -U pip "setuptools>=77" wheel
-    python tools/verify.py
-
-The [16 prompts](docs/PROMPTS.md) each have a dedicated suite. The [build record](docs/BUILD_PROGRESS.md) lists what ran. Additional real open-source tools are optional for independent comparison. The manual release workflow builds downloadable artifacts without publishing them.
-
-[Usage](docs/USAGE.md) · [Security](SECURITY.md) · [Contribute a test](CONTRIBUTING.md) · [License](LICENSE)
+[Build history](docs/BUILD_PROGRESS.md) · [Earlier studies](docs/BENCHMARK_030.md) · [Contributor guide](CONTRIBUTING.md) · [License](LICENSE)

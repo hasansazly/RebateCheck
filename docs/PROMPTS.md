@@ -261,6 +261,141 @@ The earlier prototype compared grand totals, claim totals and line checks on 24 
 
 **Save before proceeding** — Keep evidence in docs/BUILD_PROGRESS.md. Preserve all earlier releases.
 
+### Prompt 17 · Find changes that evade matched totals
+
+**Start when** — Prompt 16 verified.
+
+1. Reproduce a one-cent transfer within a split posting that clears ordinary matching and independent controls. Assume a second trusted file set for the same period and stable event IDs.
+2. Define planted answers independently of product code. Cover offsetting edits, same-price swaps, replaced identities, Unicode and reused IDs. Test controls that differ in presentation only.
+3. Require agreement with a second oracle, maximum-size pairs and exact historical replay. Preserve all prior evidence and isolate historical version imports.
+4. Freeze the study, data generator and scoring by SHA-256 before implementing any proposed solution.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_17_challenge
+
+**Save before proceeding** — Update docs/BUILD_PROGRESS.md with evidence and the next step. Retain the earlier releases.
+
+### Prompt 18 · Expose hidden edits with a trusted earlier copy
+
+**Start when** — Prompt 17 verified.
+
+1. Use two fully validated snapshots of the same settled period. Match stable supplier and branch identities, compare exact cents and report added, removed and modified records in stable order.
+2. Keep all ordinary reconciliation findings. Include source records, old and new values, changed fields, both file fingerprints and mappings. A different ID is a removal plus an addition.
+3. Support check --against and a separate --against-mapping. Never silently use an incomplete reference or return success on an invalid comparison.
+4. Check current and prior schemas, exact source references, approval rules and clean reordered exports. Re-run the prior releases from their locked source.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_18_changes
+
+**Save before proceeding** — Update docs/BUILD_PROGRESS.md with evidence and the next step. Retain the earlier releases.
+
+### Prompt 19 · Review matched totals and changed rows side by side
+
+**Start when** — Prompt 18 verified.
+
+1. Let a reviewer optionally select all three earlier files and confirm both mappings independently. Reject partial, empty or malformed references. Retain reset, size and privacy protections.
+2. Include before and after values, typed identities, fields and source fingerprints in JSON, HTML and CSV. Keep single-period exports byte-compatible. Escape untrusted text.
+3. Add a local demonstration of a one-cent transfer between split postings. Check the CLI and HTTP flows, mapping corrections, empty selections, reset and expired downloads.
+4. Exercise browser layouts and download the evidence. Never send files to a third party. Verify the cumulative suite.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_19_reference
+
+**Save before proceeding** — Update docs/BUILD_PROGRESS.md with evidence and the next step. Retain the earlier releases.
+
+### Prompt 20 · Run and audit the paired accuracy and performance study
+
+**Start when** — Prompt 19 verified.
+
+1. Test the three panels and all input sizes with development data. Keep the 0.2.0 comparison rule. Check the independent oracle, full reports, every comparator and exact keys.
+2. Verify historical SHA-256 fingerprints, then lock the candidate, measurement code and study. Review the digest, save that milestone and draw only one fresh release seed. Never retune using it.
+3. Run every planned pair and timing round. Record exact results, medians, losses, ties and inconclusive comparisons with their limitations. Compare only workflows solving the same task.
+4. Replay old and new results and run all tests in a clean checkout and the actual ZIP. Document assumptions, untested steps and how to reproduce the scores.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_20_paired
+
+**Save before proceeding** — Update docs/BUILD_PROGRESS.md with evidence and the next step. Retain the earlier releases.
+
 ## Handoff record
 
 Use one entry per stage. Include the stage number, test command, observed test count, unresolved caveats, evidence path and next action. If everything is complete, run the release checks from the archive before declaring success. On a later run, preserve completed work and resume only an unfinished or newly requested task.
+
+### Prompt 21 · Accelerate raw CSV without weakening checks
+
+**Start when** — Prompt 20 verified.
+
+1. Verify the untouched 0.3.0 checksum and all 115 checks. Isolate its sealed replay, then freeze the 0.4.0 study and synthetic stress generator before optimization.
+2. Profile parsing separately from matching. Add boundary and differential tests for maximum-size, high-cardinality, mixed-status, mapped, Unicode and intentionally malformed exports. Preserve every exact diagnostic and complete report.
+3. Make the smallest measured change to the hot path. Compare on development data, retain or revert each experiment, and run every prior suite. Require exact results and the unchanged timing decision rule.
+4. Lock source, evidence inputs and comparator fingerprints before drawing one fresh seed. Report all outcomes, verify the final ZIP and installation, and keep all work private.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_21_csv
+
+**Save before proceeding** — Record raw observations, checks, provenance, limits, and next action in docs/BUILD_PROGRESS.md. Retain the earlier archive.
+
+### Prompt 22 · Beat the raw CSV pandas comparator using strict local acceleration
+
+**Start when** — Prompt 21 verified.
+
+1. Reproduce 0.4.0, archive it exactly and preregister the adversarial workloads and decision rule.
+2. Research existing parsing designs; retain standard tokenizer and exact validation, compare the optional native and Python fallback paths against the archived result, including invalid diagnoses and full reports.
+3. Use development-only paired timings, lexical fuzzing and focused experiments. Optimize compact validated key preflight without removing any input checks. Build and verify both native and compiler-free paths.
+4. Seal source and comparator environment, draw once, run the preregistered study, report all wins/losses and verify extracted archive and installation.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_22_native
+
+**Save before proceeding** — Retain complete previous releases, logs, candidate and single-draw evidence. No post-draw code edits.
+
+### Prompt 23 · Increase raw CSV margins and reduce peak memory
+
+**Start when** — Prompt 22 verified.
+
+1. Recover and verify exact 0.5.0, then freeze new correctness, speed and memory targets before changing implementation.
+2. Research CSV state machines and bounded field reuse. Add strict streaming tokenization and differential grammar tests, retaining Python CSV fallback for unusual syntax and all validation.
+3. Use development seeds only to measure changes; test complete reports, mappings, field limits and exact aggregate controls. Preserve old artifacts.
+4. Seal candidate and environment, draw once, retain all timed rounds and isolated memory probes, report every comparison and verify clean packages.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_23_streaming
+
+**Save before proceeding** — Record results, previous archives, checkpoints and next action in docs/BUILD_PROGRESS.md. Do not redraw or optimize against release samples.
+
+### Prompt 24 · Accelerate complete audit reports and widen comparator coverage
+
+**Start when** — Prompt 23 verified.
+
+1. Verify the exact 0.6.0 archive and freeze new tests, stress cases, independent ordinary Decimal oracle, and comparator contract before optimization.
+2. Profile parsed reconciliation and complete raw-to-report latency. Optimize only scoped matching and evidence construction, preserving the exact report and compiler-free implementation.
+3. Measure development-only workloads, then run all previous and new checks. Independently compare to native Python, two pandas algorithms, and SQLite on the identical valid raw inputs.
+4. Lock candidate and environment, draw once, record all prespecified panels and exact correctness evidence; verify archive, prior studies and offline install.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_24_report
+
+**Save before proceeding** — Preserve each checkpoint, record all wins/losses and limits, and update the progress ledger.
+
+### Prompt 25 · Import accounting exports for review
+
+**Start when** — Prompt 24 verified.
+
+1. Retain the final 0.7.0 ZIP and use isolated historical verification. Add tests first. Keep the default CSV and report contract unchanged.
+2. Support opt-in flat CSV, TSV, semicolon and single-sheet XLSX imports. Use conservative suggestions and explicit human confirmation. Preserve source identifiers, exact cents, original file hashes, evidence and independent controls. Reject ambiguous or unsupported inputs.
+3. Test the CLI, HTTP uploads, previous exports, downloadable reports and optional ordering by absolute difference. Include fictional templates for preparing vendor exports. No assumptions about live vendor schemas or actual recoveries.
+4. Verify clean installs and both backends. Separate synthetic tests from validation with actual accounting exports. Record gaps without declaring vendor certification.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_25_imports
+
+**Save before proceeding** — Keep accounting files private and identify any outstanding real-file validation. The public repository contains fictional fixtures only.

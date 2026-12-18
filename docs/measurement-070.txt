@@ -1,0 +1,7 @@
+Measured tiny
+Measured medium
+Measured dense
+Measured needle
+Measured wide
+Measured hostile
+Measured report_storm

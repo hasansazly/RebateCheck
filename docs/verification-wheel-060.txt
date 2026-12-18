@@ -1,0 +1,96 @@
+running sdist
+running egg_info
+creating rebatecheck.egg-info
+writing rebatecheck.egg-info/PKG-INFO
+writing dependency_links to rebatecheck.egg-info/dependency_links.txt
+writing entry points to rebatecheck.egg-info/entry_points.txt
+writing top-level names to rebatecheck.egg-info/top_level.txt
+writing manifest file 'rebatecheck.egg-info/SOURCES.txt'
+reading manifest file 'rebatecheck.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+adding license file 'LICENSE'
+writing manifest file 'rebatecheck.egg-info/SOURCES.txt'
+running check
+creating rebatecheck-0.6.0
+creating rebatecheck-0.6.0/rebatecheck
+creating rebatecheck-0.6.0/rebatecheck.egg-info
+creating rebatecheck-0.6.0/rebatecheck/sample
+creating rebatecheck-0.6.0/tests
+copying files to rebatecheck-0.6.0...
+copying LICENSE -> rebatecheck-0.6.0
+copying MANIFEST.in -> rebatecheck-0.6.0
+copying README.md -> rebatecheck-0.6.0
+copying pyproject.toml -> rebatecheck-0.6.0
+copying setup.py -> rebatecheck-0.6.0
+copying rebatecheck/__init__.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/__main__.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/_native.c -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/_tokenizer.h -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/changes.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/engine.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/inputs.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/reports.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/style.css -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck/web.py -> rebatecheck-0.6.0/rebatecheck
+copying rebatecheck.egg-info/PKG-INFO -> rebatecheck-0.6.0/rebatecheck.egg-info
+copying rebatecheck.egg-info/SOURCES.txt -> rebatecheck-0.6.0/rebatecheck.egg-info
+copying rebatecheck.egg-info/dependency_links.txt -> rebatecheck-0.6.0/rebatecheck.egg-info
+copying rebatecheck.egg-info/entry_points.txt -> rebatecheck-0.6.0/rebatecheck.egg-info
+copying rebatecheck.egg-info/top_level.txt -> rebatecheck-0.6.0/rebatecheck.egg-info
+copying rebatecheck/sample/claims.csv -> rebatecheck-0.6.0/rebatecheck/sample
+copying rebatecheck/sample/postings.csv -> rebatecheck-0.6.0/rebatecheck/sample
+copying rebatecheck/sample/responses.csv -> rebatecheck-0.6.0/rebatecheck/sample
+copying tests/test_01_original.py -> rebatecheck-0.6.0/tests
+copying tests/test_02_protocol.py -> rebatecheck-0.6.0/tests
+copying tests/test_03_inputs.py -> rebatecheck-0.6.0/tests
+copying tests/test_04_engine.py -> rebatecheck-0.6.0/tests
+copying tests/test_05_policy.py -> rebatecheck-0.6.0/tests
+copying tests/test_06_cli.py -> rebatecheck-0.6.0/tests
+copying tests/test_07_web.py -> rebatecheck-0.6.0/tests
+copying tests/test_08_privacy.py -> rebatecheck-0.6.0/tests
+copying tests/test_09_comparison.py -> rebatecheck-0.6.0/tests
+copying tests/test_10_package.py -> rebatecheck-0.6.0/tests
+copying tests/test_11_holdout.py -> rebatecheck-0.6.0/tests
+copying tests/test_12_release.py -> rebatecheck-0.6.0/tests
+copying tests/test_13_controls.py -> rebatecheck-0.6.0/tests
+copying tests/test_14_memos.py -> rebatecheck-0.6.0/tests
+copying tests/test_15_equivalence.py -> rebatecheck-0.6.0/tests
+copying tests/test_16_study.py -> rebatecheck-0.6.0/tests
+copying tests/test_17_challenge.py -> rebatecheck-0.6.0/tests
+copying tests/test_18_changes.py -> rebatecheck-0.6.0/tests
+copying tests/test_19_reference.py -> rebatecheck-0.6.0/tests
+copying tests/test_20_paired.py -> rebatecheck-0.6.0/tests
+copying tests/test_21_csv.py -> rebatecheck-0.6.0/tests
+copying tests/test_22_native.py -> rebatecheck-0.6.0/tests
+copying tests/test_23_streaming.py -> rebatecheck-0.6.0/tests
+Writing rebatecheck-0.6.0/setup.cfg
+Creating tar archive
+removing 'rebatecheck-0.6.0' (and everything under it)
+rebatecheck-0.6.0/rebatecheck/_tokenizer.h
+Processing /workspace/scratch/5a00edc0e1d3/qa060/sdist/rebatecheck-0.6.0.tar.gz
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: rebatecheck
+  Building wheel for rebatecheck (pyproject.toml): started
+  Building wheel for rebatecheck (pyproject.toml): finished with status 'done'
+  Created wheel for rebatecheck: filename=rebatecheck-0.6.0-cp312-cp312-linux_x86_64.whl size=77935 sha256=e07333767ef8c5f1998a7c4b6adceee73126b72836015ec9cbef95d13781edc1
+  Stored in directory: /home/agent/.cache/pip/wheels/f5/a1/97/bb3079b493b4827ae61e1bd9719d53975c8145bf88ead84a36
+Successfully built rebatecheck
+Processing /workspace/scratch/5a00edc0e1d3/qa060/wheels/native/rebatecheck-0.6.0-cp312-cp312-linux_x86_64.whl
+Installing collected packages: rebatecheck
+Successfully installed rebatecheck-0.6.0
+native sdist wheel loaded
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: rebatecheck
+  Building wheel for rebatecheck (pyproject.toml): started
+  Building wheel for rebatecheck (pyproject.toml): finished with status 'done'
+  Created wheel for rebatecheck: filename=rebatecheck-0.6.0-py3-none-any.whl size=28396 sha256=71d21d8b16e809fce7b3b48f50806f0b0636cd532c5f628982a63af8b6b5f3f9
+  Stored in directory: /tmp/pip-ephem-wheel-cache-jwlf49jx/wheels/72/c0/11/90f21b3fbb24c1f2beec9db5a8645a11d631dee202712a481d
+Successfully built rebatecheck
+Processing /workspace/scratch/5a00edc0e1d3/qa060/wheels/pure/rebatecheck-0.6.0-py3-none-any.whl
+Installing collected packages: rebatecheck
+Successfully installed rebatecheck-0.6.0
+pure wheel loaded
+QA package checks complete

@@ -8,6 +8,11 @@ from pathlib import Path
 from operator import itemgetter
 import re
 
+try:
+    from . import _native
+except ImportError:
+    _native = None  # Local source and compiler-free wheels remain supported.
+
 FIELDS = {
     "claims": "supplier branch claim line sku requested_usd".split(),
     "responses": "supplier branch claim line sku event status memo issued_usd reason".split(),
@@ -15,11 +20,12 @@ FIELDS = {
 }
 MEMO_TABLES = ("responses", "postings")
 MONEY_FIELD = {name: next(c for c in cols if c.endswith("_usd")) for name, cols in FIELDS.items()}
-IDENTITY = {
-    "claims": itemgetter("supplier","branch","claim","line"),
-    "responses": itemgetter("supplier","branch","event"),
-    "postings": itemgetter("supplier","branch","posting"),
+ID_FIELDS = {
+    "claims": ("supplier", "branch", "claim", "line"),
+    "responses": ("supplier", "branch", "event"),
+    "postings": ("supplier", "branch", "posting"),
 }
+IDENTITY = {table: itemgetter(*fields) for table, fields in ID_FIELDS.items()}
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
 AMOUNT = re.compile(r"[0-9]{1,13}(?:[.][0-9]{1,2})?")
 MAX_FILE = 5 * 1024 * 1024
@@ -74,13 +80,38 @@ def clean(s):
     return len(s) <= 1024 and s.strip() == s and (s.isprintable() or not CONTROL.search(s))
 
 
-def reader(raw, table):
+def reader(raw, table, *, stream=False):
+    """One reader construction per table; strict reference remains the default."""
+    return _source(raw, table) if stream else _standard_reader(raw, table)
+
+
+def _standard_reader(raw, table):
     if not raw or len(raw)>MAX_FILE:
         raise ValueError(f"{table}.csv needs a header and must be at most 5 MiB")
     try:
         return csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""),strict=True)
     except UnicodeError as exc:
         raise ValueError(f"{table}.csv must be UTF-8") from exc
+
+
+def _tail_reader(raw, start):
+    return csv.reader(io.StringIO(raw[start:].decode("utf-8"), newline=""), strict=True)
+
+
+def _source(raw, table):
+    # Confirm complete UTF-8 before any header/row errors, as reader() does.
+    # Non-default field limits, bytes-like subclasses and nonnative builds
+    # use the standard implementation.
+    if _native is None or type(raw) is not bytes or csv.field_size_limit() != 131072:
+        return _standard_reader(raw, table)
+    if not raw or len(raw)>MAX_FILE:
+        raise ValueError(f"{table}.csv needs a header and must be at most 5 MiB")
+    try:
+        if not raw.isascii():
+            raw.decode("utf-8-sig")
+    except UnicodeError as exc:
+        raise ValueError(f"{table}.csv must be UTF-8") from exc
+    return _native.tokenize(raw, 131072, _tail_reader)
 
 
 def _header(source, table):
@@ -117,27 +148,53 @@ def positions(table, head, mapping):
     return {key:head.index(mapping[key]) for key in FIELDS[table]}
 
 
-def _record(table, columns, values, known):
-    row = {}
-    money = MONEY_FIELD[table]
-    # Reuse already validated, nonempty strings only within this import.
-    # Do not intern arbitrary identifiers in a process-wide cache.
-    for field, value in zip(columns, values):
-        if field == money:
-            amount = cents(value)
-            continue
-        cached = known.get(value)
-        if cached is not None:
-            value = cached
-        elif not value:
-            if table != "responses" or field not in ("memo", "reason"):
-                raise ValueError(f"Missing or invalid {field}")
-        elif not clean(value):
-            raise ValueError(f"Missing or invalid {field}")
-        elif len(known) < 4096 and len(value) <= 128:
-            known[value] = value
-        row[field] = value
-    row["amount"] = amount
+def _uncached_text(value, field, known):
+    if not value or not clean(value):
+        raise ValueError(f"Missing or invalid {field}")
+    if len(known) < 4096 and len(value) <= 128:
+        known[value] = value
+    return value
+
+
+def _record(table, values, known):
+    # The schema is fixed after mapping. Construct dictionaries in canonical
+    # order, preserving validation/error order, and call the text validator
+    # only on cache misses. Empty optional values never enter the text cache.
+    get = known.get
+    if table == "claims":
+        supplier, branch, claim, line, sku, money = values
+        row = {
+            "supplier": get(supplier) or _uncached_text(supplier, "supplier", known),
+            "branch": get(branch) or _uncached_text(branch, "branch", known),
+            "claim": get(claim) or _uncached_text(claim, "claim", known),
+            "line": get(line) or _uncached_text(line, "line", known),
+            "sku": get(sku) or _uncached_text(sku, "sku", known),
+            "amount": cents(money),
+        }
+    elif table == "postings":
+        supplier, branch, memo, posting, money = values
+        row = {
+            "supplier": get(supplier) or _uncached_text(supplier, "supplier", known),
+            "branch": get(branch) or _uncached_text(branch, "branch", known),
+            "memo": get(memo) or _uncached_text(memo, "memo", known),
+            "posting": get(posting) or _uncached_text(posting, "posting", known),
+            "amount": cents(money),
+        }
+    else:
+        supplier, branch, claim, line, sku, event, status, memo, money, reason = values
+        row = {
+            "supplier": get(supplier) or _uncached_text(supplier, "supplier", known),
+            "branch": get(branch) or _uncached_text(branch, "branch", known),
+            "claim": get(claim) or _uncached_text(claim, "claim", known),
+            "line": get(line) or _uncached_text(line, "line", known),
+            "sku": get(sku) or _uncached_text(sku, "sku", known),
+            "event": get(event) or _uncached_text(event, "event", known),
+            "status": get(status) or _uncached_text(status, "status", known),
+            "memo": memo and (get(memo) or _uncached_text(memo, "memo", known)),
+        }
+        amount = cents(money)  # Preserve error priority before validating reason.
+        row["reason"] = reason and (get(reason) or _uncached_text(reason, "reason", known))
+        row["amount"] = amount
     if table=="responses":
         if row["status"]=="ISSUED":
             if not row["memo"] or row["amount"]<=0:
@@ -152,7 +209,7 @@ def _record(table, columns, values, known):
     return row
 
 
-def check_controls(tables, controls):
+def check_controls(tables, controls, *, compact=False, summarized=False):
     """Verify counts and amounts supplied independently of the CSV exports."""
     if controls is None:
         return None
@@ -166,9 +223,18 @@ def check_controls(tables, controls):
                 or not isinstance(spec["usd"], str)
                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,17})[.][0-9]{2}", spec["usd"])):
             raise ValueError(f"{name}.csv controls require integer rows and exact USD such as 123.45")
-        if spec["rows"] != len(rows):
-            raise ValueError(f"{name}.csv row control expected {spec['rows']}, read {len(rows)}")
-        total = sum(row["amount"] for row in rows)
+        count = rows[0] if summarized else len(rows)
+        if spec["rows"] != count:
+            raise ValueError(f"{name}.csv row control expected {spec['rows']}, read {count}")
+        if summarized:
+            total = (rows[1]<<64)+rows[2]
+        elif compact:
+            # Compact payload is canonical non-identity fields, money included.
+            payload = [field for field in FIELDS[name] if field not in ID_FIELDS[name]]
+            amount_index = payload.index(MONEY_FIELD[name])
+            total = sum(row[amount_index] for row in rows.values())
+        else:
+            total = sum(row["amount"] for row in rows)
         if int(spec["usd"].replace(".", "")) != total:
             raise ValueError(f"{name}.csv amount control expected {spec['usd']}, "
                              f"read {total // 100}.{total % 100:02d}")
@@ -185,16 +251,24 @@ def parse_memos(raw, mapping=None, *, controls=None):
     return _parse(raw, MEMO_TABLES, mapping, controls)
 
 
-def _parse(raw, names, mapping, controls):
+def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None):
+    """Internal strictly validated compact representation for key-only preflight."""
+    if _native is None:
+        raise RuntimeError("Native accelerator is unavailable")
+    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known)
+
+
+def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None):
     if set(raw) != set(names):
         raise ValueError("Provide these input tables: " + ", ".join(names))
     if mapping is not None and (not isinstance(mapping, dict) or set(mapping) != set(names)):
         raise ValueError("Mapping must name exactly the selected input tables")
     tables, hashes, selected = {}, {}, {}
-    known = {}
+    summarized = prior is not None and controls is not None
+    known = {} if known is None else known
     for table in names:
         blob = raw[table]
-        source = reader(blob, table)
+        source = reader(blob, table, stream=True)
         head = _header(source, table)
         columns = FIELDS[table]
         if mapping is None:
@@ -204,9 +278,18 @@ def _parse(raw, names, mapping, controls):
         else:
             selected[table] = mapping[table]
         fields = positions(table, head, selected[table])
-        ordered = list(fields.values()) == list(range(len(columns)))
+        ordered = len(head) == len(columns) and list(fields.values()) == list(range(len(columns)))
         select = None if ordered else itemgetter(*fields.values())
         hashes[table + ".csv"] = hashlib.sha256(blob).hexdigest()
+        if _native is not None:
+            tables[table] = _native.records(source, table, len(head), tuple(fields.values()),
+                                             MAX_ROWS, csv.Error, compact,
+                                             prior[table] if prior is not None else None, findings, known, summarized)
+            if prior is not None:
+                # The private reference index is consumed once each table has
+                # been fully compared. No globally retained data.
+                del prior[table]
+            continue
         rows = tables[table] = []
         identify = IDENTITY[table]
         ids = set()
@@ -218,7 +301,7 @@ def _parse(raw, names, mapping, controls):
                     raise ValueError("More than 25,000 records")
                 if len(values) != len(head):
                     raise ValueError("Column count differs from header")
-                row = _record(table, columns, select(values) if select else values, known)
+                row = _record(table, select(values) if select else values, known)
                 key = identify(row)
                 if key in ids:
                     raise ValueError("repeated identifier within supplier and branch")
@@ -227,6 +310,6 @@ def _parse(raw, names, mapping, controls):
                 rows.append(row)
         except (ValueError, csv.Error) as exc:
             raise ValueError(f"{table}.csv record {len(rows)+1} — {exc}") from exc
-    if "claims" in tables and not tables["claims"]:
+    if "claims" in tables and not (tables["claims"][0] if summarized else tables["claims"]):
         raise ValueError("A batch must include at least one claim")
-    return Batch(tables, hashes, selected, check_controls(tables, controls))
+    return Batch(tables, hashes, selected, check_controls(tables, controls, compact=compact, summarized=summarized))

@@ -1,0 +1,43 @@
+benchmarks/v050/candidate.json: OK
+benchmarks/v050/draw.json: OK
+benchmarks/v050/results.json: OK
+benchmarks/v050/timings.json: OK
+benchmarks/v050/partials/dense.json: OK
+benchmarks/v050/partials/hostile.json: OK
+benchmarks/v050/partials/medium.json: OK
+benchmarks/v050/partials/mixed.json: OK
+benchmarks/v050/partials/needle.json: OK
+benchmarks/v050/partials/tiny.json: OK
+benchmarks/v050/partials/wide.json: OK
+docs/STUDY_050.md: OK
+benchmarks/v050/challenge.py: OK
+benchmarks/v040/native.py: OK
+tests/test_22_native.py: OK
+benchmarks/v050/study.py: OK
+benchmarks/v050/timing.py: OK
+benchmarks/v050/fuzz.py: OK
+benchmarks/v050/seal.py: OK
+benchmarks/v050/__main__.py: OK
+PASS 01  tests.test_01_original  (4 checks)
+PASS 02  tests.test_02_protocol  (5 checks)
+PASS 03  tests.test_03_inputs  (7 checks)
+PASS 04  tests.test_04_engine  (5 checks)
+PASS 05  tests.test_05_policy  (5 checks)
+PASS 06  tests.test_06_cli  (4 checks)
+PASS 07  tests.test_07_web  (6 checks)
+PASS 08  tests.test_08_privacy  (5 checks)
+PASS 09  tests.test_09_comparison  (4 checks)
+PASS 10  tests.test_10_package  (3 checks)
+PASS 11  tests.test_11_holdout  (4 checks)
+PASS 12  tests.test_12_release  (6 checks)
+PASS 13  tests.test_13_controls  (7 checks)
+PASS 14  tests.test_14_memos  (6 checks)
+PASS 15  tests.test_15_equivalence  (7 checks)
+PASS 16  tests.test_16_study  (7 checks)
+PASS 17  tests.test_17_challenge  (7 checks)
+PASS 18  tests.test_18_changes  (7 checks)
+PASS 19  tests.test_19_reference  (8 checks)
+PASS 20  tests.test_20_paired  (8 checks)
+PASS 21  tests.test_21_csv  (7 checks)
+PASS 22  tests.test_22_native  (5 checks)
+22 prompt suites passed, 127 checks.

@@ -1,0 +1,10 @@
+test_adversarial_pairs (tests.test_22_native.NativeStress.test_adversarial_pairs) ... ok
+test_control_totals_and_amount_precision (tests.test_22_native.NativeStress.test_control_totals_and_amount_precision) ... ok
+test_invalid_exact_diagnostics (tests.test_22_native.NativeStress.test_invalid_exact_diagnostics) ... ok
+test_maximum_hostile (tests.test_22_native.NativeStress.test_maximum_hostile) ... ok
+test_no_global_or_input_cache (tests.test_22_native.NativeStress.test_no_global_or_input_cache) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 13.015s
+
+OK

@@ -1,0 +1,13 @@
+From wheel
+native 0.7.0 isolated installation, CLI and web demo passed
+pure 0.7.0 isolated installation, CLI and web demo passed
+From sdist
+native 0.7.0 isolated installation, CLI and web demo passed
+pure 0.7.0 isolated installation, CLI and web demo passed
+sample json all four wheels identical 7f766af7abf687fc7525e37e364d16300106229c817ec448b451746212d83a39
+against json all four wheels identical 16bc508fc5e6152f83c1781bce2b96a06398f7cbdb780112f4b27ed496fa22b8
+sample csv all four wheels identical e84e549f8e84c48eeb6002c4c0bc7c4e9a2ff7158fb1254dbedf9ec11ea9b719
+against csv all four wheels identical 4b8e25d9aa9a7e99a1c2a1b9ddd7ff1cc0a95daac690d15654cbb88111f043e1
+sample html all four wheels identical 1f51081c5eb12e59769f5183a50a174948836ac6af924c318e7522cbfef7e12b
+against html all four wheels identical f9fa1c0cd9bc1b895fa6286719da1e39e53426249e8fc2ef94300c7df4815ee6
+All four wheels refused mismatched controls without emitting reports.

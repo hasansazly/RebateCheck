@@ -1,0 +1,254 @@
+running build_ext
+building 'rebatecheck._native' extension
+/usr/bin/cc -pthread -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -fstack-protector -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fPIC -fPIC -I/opt/codex/runtimes/codex-primary-runtime/dependencies/python/include/python3.12 -c rebatecheck/_native.c -o build/temp.linux-x86_64-cpython-312/rebatecheck/_native.o
+rebatecheck/_native.c: In function ‘records’:
+rebatecheck/_native.c:149:76: warning: ‘indices’ may be used uninitialized [-Wmaybe-uninitialized]
+  149 |         token->projected=1;token->width=(int)width;token->money_col=indices[s->money];
+      |                                                                     ~~~~~~~^~~~~~~~~~
+rebatecheck/_native.c:117:25: note: ‘indices’ declared here
+  117 |     int compact,kind=-1,indices[10],summarize=0;
+      |                         ^~~~~~~
+/usr/bin/cc -pthread -shared -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--build-id=sha1 -Wl,--exclude-libs,ALL build/temp.linux-x86_64-cpython-312/rebatecheck/_native.o -L/install/lib -o build/lib.linux-x86_64-cpython-312/rebatecheck/_native.cpython-312-x86_64-linux-gnu.so
+copying build/lib.linux-x86_64-cpython-312/rebatecheck/_native.cpython-312-x86_64-linux-gnu.so -> rebatecheck
+/workspace/scratch/5a00edc0e1d3/qa060/native/RebateCheck/rebatecheck/_native.cpython-312-x86_64-linux-gnu.so
+test_dialect_and_controls (tests.test_23_streaming.Streaming.test_dialect_and_controls) ... ok
+test_invalid_diagnostic_order (tests.test_23_streaming.Streaming.test_invalid_diagnostic_order) ... ok
+test_near_limit (tests.test_23_streaming.Streaming.test_near_limit) ... ok
+test_tokenizer_grammar (tests.test_23_streaming.Streaming.test_tokenizer_grammar) ... ok
+test_adversarial_pairs (tests.test_22_native.NativeStress.test_adversarial_pairs) ... ok
+test_control_totals_and_amount_precision (tests.test_22_native.NativeStress.test_control_totals_and_amount_precision) ... ok
+test_invalid_exact_diagnostics (tests.test_22_native.NativeStress.test_invalid_exact_diagnostics) ... ok
+test_maximum_hostile (tests.test_22_native.NativeStress.test_maximum_hostile) ... ok
+test_no_global_or_input_cache (tests.test_22_native.NativeStress.test_no_global_or_input_cache) ... ok
+test_install (tests.test_10_package.Package.test_install) ... ok
+test_repository (tests.test_10_package.Package.test_repository) ... ok
+test_workflows (tests.test_10_package.Package.test_workflows) ... ok
+test_examples_are_current (tests.test_12_release.Delivery.test_examples_are_current) ... ok
+test_graphic_claim (tests.test_12_release.Delivery.test_graphic_claim) ... ok
+test_manual_and_failure (tests.test_12_release.Delivery.test_manual_and_failure) ... ok
+test_markdown_links (tests.test_12_release.Delivery.test_markdown_links) ... ok
+test_no_private_sources (tests.test_12_release.Delivery.test_no_private_sources) ... ok
+test_release_guard (tests.test_12_release.Delivery.test_release_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 23.352s
+
+OK
+{
+  "seed": "f09516bb00152d43fd737a48e097c989",
+  "pairs": 1750,
+  "clean": 350,
+  "records": 522700,
+  "scores": {
+    "tp": 9377,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "prediction_sha256": "0112dc78c4d4ad7f208e3be8803f7ba4245dae82b34d137391ec5d90265281fe",
+  "report_sha256": "72983ef20231678eb9bd1adc0243a713a3a4592d92ed48dcaf18982d54c2a9f5",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "changes": 2,
+      "report_sha256": "78d1fd22e5219cb20e4225b6e58d010dea730e07e889f2847f94ec46e52ef4fc",
+      "keys_sha256": "97a5ef961432f96899c2c853ff3fc2262ddae9a4ee9965ae17eb726313436a7c",
+      "file_bytes": [
+        {
+          "claims": 289,
+          "responses": 527,
+          "postings": 312
+        },
+        {
+          "claims": 386,
+          "responses": 690,
+          "postings": 393
+        }
+      ]
+    },
+    "medium": {
+      "records": 24064,
+      "changes": 186,
+      "report_sha256": "520b80fdf28edec907b3ff0b9e7476175aee9208e7d6d49bda268aa979f56162",
+      "keys_sha256": "6e46aa769498b0332e3edc7c2011681565387c72f12f2b5ba67a6c6c217f23ab",
+      "file_bytes": [
+        {
+          "claims": 121614,
+          "responses": 240320,
+          "postings": 144037
+        },
+        {
+          "claims": 159246,
+          "responses": 313233,
+          "postings": 177032
+        }
+      ]
+    },
+    "dense": {
+      "records": 146876,
+      "changes": 8257,
+      "report_sha256": "1ed618587e2dc240c09a3f814e713b600245c2b00f9a2d8186daee65a2a4ca72",
+      "keys_sha256": "11c0fb20b145a6bf1e6dda4924f96676af138ab767019133003cf6a8fd5c5d10",
+      "file_bytes": [
+        {
+          "claims": 742345,
+          "responses": 1466708,
+          "postings": 879181
+        },
+        {
+          "claims": 973583,
+          "responses": 1912521,
+          "postings": 1081598
+        }
+      ]
+    },
+    "needle": {
+      "records": 150000,
+      "changes": 2,
+      "report_sha256": "1dca15a57d9977ef86b82f9c95ef80f809653f850d6657b89117de98c37e1bc7",
+      "keys_sha256": "b78f98fce3479f77e31fd13526e512c8856fdba3f5c782623bdb0f02f4cbf885",
+      "file_bytes": [
+        {
+          "claims": 953666,
+          "responses": 1544808,
+          "postings": 991161
+        },
+        {
+          "claims": 1219361,
+          "responses": 2010511,
+          "postings": 1213104
+        }
+      ]
+    },
+    "mixed": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "8c095554c79cf62bce4551414c2359a38bac62fd51bd1236509a10a1e24e9298",
+      "keys_sha256": "5af2f6bc3a6e8a80a05dc24017c8a181b565a38faf8a9304920d334edece47d9",
+      "file_bytes": [
+        {
+          "claims": 1018594,
+          "responses": 1681027,
+          "postings": 980258
+        },
+        {
+          "claims": 1291663,
+          "responses": 2150296,
+          "postings": 1204224
+        }
+      ]
+    },
+    "wide": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "d1dfe9b92b46c6c984a5345b7b8c97e642d77ce817296ea705f120e41e266381",
+      "keys_sha256": "3c1a2114008963bffe465d3243e70cef3a6f69a8f8dbafd2e19a050adaf322b3",
+      "file_bytes": [
+        {
+          "claims": 3243829,
+          "responses": 3906275,
+          "postings": 3132669
+        },
+        {
+          "claims": 3516894,
+          "responses": 4375530,
+          "postings": 3356632
+        }
+      ]
+    },
+    "hostile": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "302fb624b515077ad1d27e956ee5cf80020aea5c242115b8525b8b1f09cccd1e",
+      "keys_sha256": "5751df51ccb78188c951a466ae8e70e978e1b5fd6b55998770abbd891d62e30d",
+      "file_bytes": [
+        {
+          "claims": 3645018,
+          "responses": 2506597,
+          "postings": 1778818
+        },
+        {
+          "claims": 3661340,
+          "responses": 2520738,
+          "postings": 1794738
+        }
+      ]
+    },
+    "near_limit": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "3892dec658d6eb59fd713e53130c01904c49b721b298cb52f4d79274d6fa7e30",
+      "keys_sha256": "70cc2a93e6cf6e4c6b483b9ebc20fdb319917a50d0243e7a84b4ea32f8166fd2",
+      "file_bytes": [
+        {
+          "claims": 1096583,
+          "responses": 1824282,
+          "postings": 3582887
+        },
+        {
+          "claims": 1113059,
+          "responses": 1839059,
+          "postings": 3597366
+        }
+      ]
+    }
+  },
+  "invalid": {
+    "empty_required": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "long_text": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "leading_space": "postings.csv record 43 \u2014 Missing or invalid memo",
+    "embedded_control": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "quoted_newline": "claims.csv record 54 \u2014 Missing or invalid sku",
+    "wrong_status": "responses.csv record 14 \u2014 Unsupported status, expected ISSUED, HOLD or REJECTED",
+    "unicode_digits": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "exponent": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "oversized_amount": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "precision": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "zero_posting": "postings.csv record 62 \u2014 Use positive amounts",
+    "empty_issued_memo": "responses.csv record 14 \u2014 Issued credit needs a memo and positive amount",
+    "late_duplicate": "claims.csv record 65 \u2014 repeated identifier within supplier and branch",
+    "late_short_row": "claims.csv record 65 \u2014 Column count differs from header",
+    "quote_eof": "claims.csv record 65 \u2014 unexpected end of data",
+    "invalid_utf8": "claims.csv must be UTF-8",
+    "size_limit": "claims.csv needs a header and must be at most 5 MiB",
+    "duplicate_header": "claims.csv has duplicate column names",
+    "bad_mapping": "Mapping must name exactly the selected input tables",
+    "bad_controls": "claims.csv row control expected 0, read 64",
+    "wide-invalid-0": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-1": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-2": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-3": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-4": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-5": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-6": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-7": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-invalid-8": "claims.csv record 64 \u2014 Missing or invalid sku",
+    "wide-malformed-tail": "claims.csv record 65 \u2014 unexpected end of data",
+    "wide-invalid-utf8-tail": "claims.csv must be UTF-8",
+    "dialect-invalid-0": "claims.csv record 65 \u2014 unexpected end of data",
+    "dialect-invalid-1": "claims.csv record 65 \u2014 ',' expected after '\"'",
+    "dialect-invalid-2": "claims.csv record 65 \u2014 ',' expected after '\"'",
+    "dialect-invalid-3": "claims.csv must be UTF-8",
+    "dialect-invalid-4": "claims.csv record 65 \u2014 Column count differs from header",
+    "dialect-invalid-5": "claims.csv record 65 \u2014 unexpected end of data",
+    "dialect-invalid-6": "claims.csv record 65 \u2014 Column count differs from header"
+  },
+  "lexical": {
+    "cases": 6527,
+    "valid": 4919,
+    "invalid": 1608
+  },
+  "grammar": {
+    "cases": 21116,
+    "errors": 6700,
+    "field_limit_cases": 54,
+    "digest": "8f5c29bc23c3fc862554186d77c8b621a9e3d0dde70a061d6688f90f1957bb6f"
+  },
+  "overflow": {
+    "aggregate_cents": 24999999999999975000,
+    "changed": 1
+  },
+  "passed": true
+}
