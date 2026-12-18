@@ -75,10 +75,10 @@ The [plan commit](https://github.com/hasansazly/RebateCheck/commit/4240825eb2ce2
 From the repository root, run the first two commands with Python 3.11+ and no extra dependencies. The third command also requires the build tools listed in the README. It checks raw samples and medians against the stored evidence.
 
     python3 -m benchmarks.history
-    python3 -m benchmarks.v020
+    python3 -m benchmarks.v030.legacy
     python3 tools/verify.py
 
-For a fresh **timing replay**, follow the dependency installation and pinned checkout in [the external setup](OPEN_COMPARISON.md), then run the command below in that environment in place of the 0.1.0 command. The harness checks package sources against the earlier fingerprints before measuring. Keep new timings separate.
+For a fresh **0.2.0 timing replay**, first use [the exact historical source](https://github.com/hasansazly/RebateCheck/tree/24b239183792e8c94ab0799040d3a208a845a11e). Follow the dependency installation and pinned checkout in [the external setup](OPEN_COMPARISON.md). Run the command below in that environment in place of the 0.1.0 command. The harness checks package sources against the earlier fingerprints before measuring. Keep new timings separate.
 
     PYTHONHASHSEED=0 PYTHONPATH=../reconcile-comparator/src python -m benchmarks.v020.timing > ../timing-replay.json
 

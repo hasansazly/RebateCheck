@@ -1,0 +1,14 @@
+test_dialect_and_controls (tests.test_23_streaming.Streaming.test_dialect_and_controls) ... ok
+test_invalid_diagnostic_order (tests.test_23_streaming.Streaming.test_invalid_diagnostic_order) ... ok
+test_near_limit (tests.test_23_streaming.Streaming.test_near_limit) ... ok
+test_tokenizer_grammar (tests.test_23_streaming.Streaming.test_tokenizer_grammar) ... ok
+test_adversarial_pairs (tests.test_22_native.NativeStress.test_adversarial_pairs) ... ok
+test_control_totals_and_amount_precision (tests.test_22_native.NativeStress.test_control_totals_and_amount_precision) ... ok
+test_invalid_exact_diagnostics (tests.test_22_native.NativeStress.test_invalid_exact_diagnostics) ... ok
+test_maximum_hostile (tests.test_22_native.NativeStress.test_maximum_hostile) ... ok
+test_no_global_or_input_cache (tests.test_22_native.NativeStress.test_no_global_or_input_cache) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 25.089s
+
+OK

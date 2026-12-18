@@ -5,6 +5,7 @@ import unittest
 
 from benchmarks import protocol
 from benchmarks.v020 import study
+from benchmarks.v030 import legacy
 
 
 class ReleaseStudy(unittest.TestCase):
@@ -36,7 +37,7 @@ class ReleaseStudy(unittest.TestCase):
         self.assertEqual(study.evaluate("development-only", 10)["identical_reports"], 10)
 
     def test_replay(self):
-        result = study.replay()
+        result = legacy.replay()
         self.assertEqual(result["batches"], 600)
         self.assertEqual(result["clean"], 120)
         self.assertEqual(result["identical_reports"], 600)
@@ -47,7 +48,7 @@ class ReleaseStudy(unittest.TestCase):
 
     def test_stored_comparison(self):
         self.assertEqual(study.ROUNDS, 15)
-        seed = study.locked_seed()
+        seed = legacy.replay()['seed']
         times = json.loads((study.HERE / "timings.json").read_bytes())
         result = json.loads((study.HERE / "results.json").read_bytes())
         self.assertEqual(times["seed"], seed)

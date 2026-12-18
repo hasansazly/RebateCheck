@@ -1,0 +1,94 @@
+{
+  "seed": "e2b988b362ec2d310ca6bf546f67a4be",
+  "batches": 1000,
+  "records": 188000,
+  "clean": 200,
+  "balanced_changed": 800,
+  "actions": {
+    "added": 1170,
+    "modified": 2996,
+    "removed": 1170
+  },
+  "scores": {
+    "tp": 5336,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "predictions_sha256": "66a4b2af9de5d4d49aea9b7ef69e338af0d101eee361e5cbb3d6a3cc2ce07228",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "items": 2,
+      "scores": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "cc22330ed6855412adf7e5d59516974c413fbe86cd72de993a6a4b4131f0a7ac",
+      "passed": true
+    },
+    "small": {
+      "records": 1504,
+      "items": 10,
+      "scores": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "846301d6e2a6df6bd9ad293af740e005ea51d65d9a3d228641bbc0be2fc5a910",
+      "passed": true
+    },
+    "medium": {
+      "records": 24064,
+      "items": 180,
+      "scores": {
+        "tp": 180,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "7f0272f8e3fb781366a47b1954ef029ff6a0fc3801528221ef803b53d97a84a6",
+      "passed": true
+    },
+    "dense": {
+      "records": 146876,
+      "items": 8296,
+      "scores": {
+        "tp": 8296,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "f1c50da24497addeeaf0aed373c3bde3563aeced7ed9a398947094b12d361a43",
+      "passed": true
+    },
+    "needle": {
+      "records": 150000,
+      "items": 2,
+      "scores": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "0b13e022061218a771300d9bb60e5f0bb8dae3e8d918c24eafea1377005e7745",
+      "passed": true
+    }
+  },
+  "passed": true
+}

@@ -1,4 +1,6 @@
 """Optional browser integration check. Uses the synthetic sample only."""
+import json
+import os
 from pathlib import Path
 import sys
 import threading
@@ -36,7 +38,50 @@ def check(browser,width):
             expect(tab.get_by_text("Short credit",exact=True)).to_be_visible()
             if width == 1280:
                 expect(tab.get_by_text("Control totals matched", exact=False)).to_be_visible()
-            assert tab.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            fits = "document.documentElement.scrollWidth <= window.innerWidth"
+            assert tab.evaluate(fits)
+            tab.get_by_text("Discard batch",exact=True).click()
+            tab.get_by_role("button",name="Run one-cent demo").click()
+            expect(tab.get_by_role("heading", name="2 items need review")).to_be_visible()
+            expect(tab.get_by_text("Posting modified", exact=True)).to_have_count(2)
+            with tab.expect_download() as result:
+                tab.get_by_text("JSON",exact=True).click()
+            data = json.loads(result.value.path().read_bytes())
+            assert data["reference"]["changes"] == 2
+            assert [r["left_minus_right_usd"] for r in data["exceptions"]] == ["0.01", "-0.01"]
+            assert tab.evaluate(fits)
+            tab.get_by_text("Discard batch",exact=True).click()
+            tab.get_by_text("Compare with an earlier export",exact=True).click()
+            for key in ("claims", "responses", "postings"):
+                file = root/"rebatecheck/sample"/(key+".csv")
+                tab.locator(f'input[name="{key}"]').set_input_files(file)
+                tab.locator(f'input[name="ref_{key}"]').set_input_files(file)
+            tab.get_by_role("button",name="Check columns").click()
+            expect(tab.get_by_text("Earlier export · Posted credits")).to_be_visible()
+            assert tab.evaluate(fits)
+            tab.get_by_role("button",name="Compare records").click()
+            expect(tab.get_by_text("0 record changes",exact=False)).to_be_visible()
+            expect(tab.get_by_text("3 items need review")).to_be_visible()
+            assert tab.evaluate(fits)
+            tab.get_by_text("Discard batch",exact=True).click()
+            tab.locator('select[name="accounting"]').select_option("yes")
+            for name in ("claims.xlsx", "responses.tsv", "postings.xlsx"):
+                tab.locator(f'input[name="{Path(name).stem}"]').set_input_files(root/"examples/accounting"/name)
+            tab.get_by_role("button",name="Check columns").click()
+            expect(tab.locator('select[name="claims.claim"]')).to_have_value("Claim No")
+            tab.locator('input[name="confirm"]').check()
+            tab.locator('select[name="order"]').select_option("largest")
+            assert tab.evaluate(fits)
+            tab.get_by_role("button",name="Compare records").click()
+            expect(tab.locator("article h3").first).to_have_text("On hold")
+            with tab.expect_download() as review:
+                tab.get_by_text("JSON",exact=True).click()
+            imported = json.loads(review.value.path().read_bytes())
+            assert imported["exceptions"][0]["source_records"][0] == "claims.xlsx row 4"
+            assert len(imported["exceptions"]) == 3
+            assert tab.evaluate(fits)
+            tab.get_by_text("Discard batch",exact=True).click()
+            print(f"Chromium {width}px passed both demos, references, accounting imports and downloads")
         finally:
             tab.close()
             server.shutdown()
@@ -44,6 +89,6 @@ def check(browser,width):
 
 if __name__=="__main__":
     with sync_playwright() as api:
-        with api.chromium.launch() as browser:
+        with api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH')) as browser:
             for size in (390,1280):
                 check(browser,size)

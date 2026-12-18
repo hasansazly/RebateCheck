@@ -1,0 +1,27 @@
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: rebatecheck
+  Building wheel for rebatecheck (pyproject.toml): started
+  Building wheel for rebatecheck (pyproject.toml): finished with status 'done'
+  Created wheel for rebatecheck: filename=rebatecheck-0.5.0-cp312-cp312-linux_x86_64.whl size=66914 sha256=315e74a123305d8e0c02dbd15aa28093728b93a556f0549b5b2195f0ea16af19
+  Stored in directory: /tmp/pip-ephem-wheel-cache-1n_1l0_1/wheels/0d/26/8f/44b0d1b4e2477268fe365274f18b39efabf12283e1e24f1a42
+Successfully built rebatecheck
+Processing /workspace/scratch/5a00edc0e1d3/qa050/wheels/native/rebatecheck-0.5.0-cp312-cp312-linux_x86_64.whl
+Installing collected packages: rebatecheck
+Successfully installed rebatecheck-0.5.0
+native wheel loaded
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: rebatecheck
+  Building wheel for rebatecheck (pyproject.toml): started
+  Building wheel for rebatecheck (pyproject.toml): finished with status 'done'
+  Created wheel for rebatecheck: filename=rebatecheck-0.5.0-py3-none-any.whl size=27787 sha256=a5f2fd8281baeca3e2f54ce7f47ccb87da08e3bef013dc77ba014eccf051f958
+  Stored in directory: /tmp/pip-ephem-wheel-cache-3h9je8x1/wheels/0d/26/8f/44b0d1b4e2477268fe365274f18b39efabf12283e1e24f1a42
+Successfully built rebatecheck
+Processing /workspace/scratch/5a00edc0e1d3/qa050/wheels/pure/rebatecheck-0.5.0-py3-none-any.whl
+Installing collected packages: rebatecheck
+Successfully installed rebatecheck-0.5.0
+pure wheel loaded
+QA package checks complete

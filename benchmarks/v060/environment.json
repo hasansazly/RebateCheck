@@ -1,0 +1,14 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "pandas": "2.2.3",
+  "numpy": "2.3.5",
+  "pandas_parser_sha256": "5e56d55adb87d3b793dab3c1156163a32760276bc9fbb89b11005b56a47773ef",
+  "csv_diff": "not measured (optional pinned adapter prerequisites unavailable)",
+  "gc_enabled": true,
+  "pythonhashseed": "0",
+  "previous_archive_sha256": "f1bff053249538e601f0fe2ff8f96d6766a97d86ca8ba6056a97e37392374678",
+  "native_sha256": "3afa355a2c9d5848a26571e21eceb6f6ac945e93d00bd80d8e0755089725c153",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0"
+}

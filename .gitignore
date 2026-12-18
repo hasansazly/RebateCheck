@@ -19,3 +19,21 @@ review.json
 review.html
 !examples/review.json
 !examples/review.html
+
+# Preserve the exact sealed 0.3.0 source archive.
+!benchmarks/archive/RebateCheck-0.3.0.zip
+
+!benchmarks/archive/RebateCheck-0.4.0.zip
+*.so
+*.pyd
+*.dylib
+!benchmarks/archive/RebateCheck-0.5.0.zip
+
+!benchmarks/archive/RebateCheck-0.6.0.zip
+!benchmarks/archive/RebateCheck-0.7.0.zip
+*.xlsx
+*.xlsm
+*.tsv
+!examples/accounting/claims.xlsx
+!examples/accounting/postings.xlsx
+!examples/accounting/responses.tsv

@@ -1,0 +1,12 @@
+test_development_reports (tests.test_15_equivalence.Equivalent.test_development_reports) ... ok
+test_field_boundaries_and_formatting (tests.test_15_equivalence.Equivalent.test_field_boundaries_and_formatting) ... ok
+test_mixed_events_and_order (tests.test_15_equivalence.Equivalent.test_mixed_events_and_order) ... ok
+test_no_balanced_evidence_construction (tests.test_15_equivalence.Equivalent.test_no_balanced_evidence_construction) ... ok
+test_one_read_per_table (tests.test_15_equivalence.Equivalent.test_one_read_per_table) ... ok
+test_reordered_mapped_csv_preserves_evidence (tests.test_15_equivalence.Equivalent.test_reordered_mapped_csv_preserves_evidence) ... ok
+test_validation_cache_never_bypasses_field_rules (tests.test_15_equivalence.Equivalent.test_validation_cache_never_bypasses_field_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.274s
+
+OK

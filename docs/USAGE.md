@@ -1,11 +1,37 @@
 # Using RebateCheck
 
+For the opt-in spreadsheet workflow use [Accounting imports](ACCOUNTING_IMPORT.md). The instructions below describe strict CSV mode.
+
 ## First run on a Mac
 
 1. Extract the ZIP. Open Terminal inside the RebateCheck folder that contains README.md. Check that python3 --version reports 3.11 or newer.
 2. Run python3 -m rebatecheck web. If no browser opens, use the private local link printed in Terminal. Keep Terminal open during review. Use the launcher in the source folder if you prefer. The repository has no bundled Python interpreter.
 3. Select Run demo. Find the two NE claim items and the SW memo. Expand source records, inspect the signed differences and save a report. Discard the batch before importing a new one.
 4. Press Control-C in Terminal after use. Closing the tab alone leaves the service running. A new session gets a new local address and private key.
+
+## Find changes even when every total matches
+
+From the home screen, choose **Run one-cent demo**. One approved $100 memo originally had postings of $75.00 and $25.00. They became $74.99 and $25.01. The agreed memo balance, control amounts and number of rows stayed the same. The report shows two changes and their exact source records even though one file was reordered. [Open the same report offline](../examples/one-cent.html).
+
+### Compare your own exports
+
+Use a trusted, independently retained copy of the **same period**. This is useful after a supplier resends a statement, after a file conversion or when checking a re-export before close. Ensure the system keeps stable claim, event and posting IDs across exports.
+
+1. In the main slots, select the current claims, responses and postings. Open **Compare with an earlier export**. Supply all three original files. Leaving all three blank keeps the original review.
+2. Confirm the mappings for each file. Earlier columns can have different names. Unmapped data is ignored. Confirm the selected fields hold the same business information. Save mapping downloads the current mapping only. JSON retains both.
+3. The usual claims and memo checks apply to the current period. Any changes from the earlier export appear after the usual findings. Expand the exact source values to see the old and new rows. Escaped Unicode helps distinguish similar-looking text. Discard the batch to invalidate downloads.
+4. For a changed ID, inspect the removal and addition separately. A new ID may be a legitimate correction. Check the source system before acting. A missing side has no amount and contributes zero to the displayed difference. Never add this difference to a claim or memo finding.
+
+From Terminal, replace the two example folder paths with separate folders each containing the three CSVs.
+
+    python3 -m rebatecheck check ../current --against ../earlier
+    python3 -m rebatecheck check ../current --against ../earlier --format html > ../changes.html
+
+Add `--mapping current.json` for current columns and `--against-mapping earlier.json` for earlier columns. Each defaults to the standard schema. The optional `--controls` file applies to the current batch. Both copies must be structurally valid. An invalid or missing earlier file stops the comparison. The CLI rejects the same folder on both sides. It cannot authenticate either copy.
+
+**Reading the output.** A change has stage `reference_vs_current`, a table, an action and a scoped key. A modified record lists changed fields. An addition or removal lists the entire schema. The left value is the earlier amount and the right is current. In CSV the event and posting columns carry those IDs. JSON includes mapping and input hashes for both sets even when there are no findings. Exit 0 means no review items within the selected checks, 1 means review, and 2 means invalid input. Use JSON or HTML for leading zeros and exact evidence.
+
+A supplier-approved phrase can clear a routine note on a current claim. It cannot hide a note change between copies. Row order, header order, quoting and equivalent USD formats are ignored. Text and identifiers are exact, including spelling and Unicode. Regenerated IDs or a different period can flood the review. Identical mistakes in both versions cannot be identified by the comparison alone. Two filenames or distinct hashes never prove the sources are independent.
 
 ## Prepare one settled USD period
 
@@ -80,3 +106,24 @@ For review, first verify the export is complete and a posting is not in transit.
 ## Data handling
 
 No external service receives your batch. Use the single-user application on a trusted device. Keep all original exports and output reports out of Git. The form rejects a stale view after another tab changes the active batch. Use the current batch link if a previous screen expires. Launch a new session if an old address stops working. See [local security](../SECURITY.md).
+
+## Optional native acceleration (0.5.0)
+From the source directory on CPython 3.11+, with a local C compiler and setuptools installed, run `python3 tools/build_native.py`. On macOS the Command Line Tools provide clang; no network or external service is used by the build itself. Normal Python execution / installation without native code remains available (`REBATECHECK_PURE_PYTHON=1 python3 -m pip install .` in a configured build environment). If the optional extension is absent, the Python implementation remains the default.
+
+For a machine-to-machine **record-change preflight** that does not create a claim/memo review report, use the public API:
+
+```python
+from rebatecheck import inputs, changes
+before = inputs.read_files("earlier_export")
+after = inputs.read_files("later_export")
+keys = changes.changed_csv_keys(before, None, after, None)
+```
+
+The arguments are reference bytes, reference mapping, current bytes, current mapping. Supply mappings for renamed/extra columns and optional `reference_controls=` and `controls=`. All strict checks apply to both inputs before any keys are returned; invalid input raises the same errors as full parsing. Each result is (table, operation, scoped identity fields). Omit this API when a human needs evidence/reporting; the standard `check` workflow provides the full report including ordinary findings, source numbers and hashes. The key-only API does not expose source-row strings or file hashes in the returned set; it still calculates the input hashes during validation.
+
+### Streaming parser (0.6.0)
+The optional compiled backend selects a bounded file-local tokenizer for default CSV field limits and regular byte exports. It verifies UTF-8 before parsing, delegates unusual or malformed syntax to the strict standard parser, and retains identical validation, controls, hashes and reports. Non-default limits and compiler-free builds use the standard reader. The public API does not change.
+
+### Complete report (0.7.0)
+
+No API or schema change. The optional native extension speeds up reference row matching when available; both backends retain the same exact cents, source records, field order, policy counts and export bytes. The raw key-only preflight still cannot replace a complete ordinary claim and memo review.

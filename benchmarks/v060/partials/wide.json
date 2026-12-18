@@ -1,0 +1,220 @@
+{
+  "seed": "f09516bb00152d43fd737a48e097c989",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "pandas_parser_sha256": "5e56d55adb87d3b793dab3c1156163a32760276bc9fbb89b11005b56a47773ef",
+    "csv_diff": "not measured (optional pinned adapter prerequisites unavailable)",
+    "gc_enabled": true,
+    "pythonhashseed": "0",
+    "previous_archive_sha256": "f1bff053249538e601f0fe2ff8f96d6766a97d86ca8ba6056a97e37392374678",
+    "native_sha256": "3afa355a2c9d5848a26571e21eceb6f6ac945e93d00bd80d8e0755089725c153",
+    "compiler": "cc (Debian 14.2.0-19) 14.2.0"
+  },
+  "profile": {
+    "records": 148364,
+    "changes": 207,
+    "panels": {
+      "raw": {
+        "samples_ns": {
+          "candidate": [
+            241313108,
+            218822782,
+            221978754,
+            285934272,
+            266461583,
+            346721820,
+            263415836,
+            225510562,
+            260437610,
+            256313925,
+            240370086,
+            258711031,
+            242554567,
+            228184046,
+            231089697
+          ],
+          "previous": [
+            505347438,
+            440412283,
+            444636057,
+            489540921,
+            501750508,
+            468754260,
+            443166741,
+            457703885,
+            455500275,
+            451151625,
+            464742736,
+            485463291,
+            487549971,
+            450052080,
+            456808943
+          ]
+        },
+        "median_ns": {
+          "candidate": 242554567,
+          "previous": 457703885
+        },
+        "comparisons": {
+          "previous": {
+            "wins": 15,
+            "losses": 0,
+            "outcome": "faster"
+          }
+        }
+      },
+      "materialized_raw": {
+        "samples_ns": {
+          "candidate": [
+            468944602,
+            835037283,
+            653800678,
+            636053895,
+            488647524,
+            643854785,
+            567560470,
+            514431877,
+            495488353,
+            542758964,
+            529656193,
+            517484364,
+            535100075,
+            730106181,
+            631653077
+          ],
+          "previous": [
+            706809512,
+            695067846,
+            906130573,
+            859072119,
+            930908610,
+            783908605,
+            758776663,
+            731178284,
+            754144664,
+            773383057,
+            822167486,
+            774145486,
+            738302749,
+            1095935065,
+            933274316
+          ]
+        },
+        "median_ns": {
+          "candidate": 542758964,
+          "previous": 774145486
+        },
+        "comparisons": {
+          "previous": {
+            "wins": 14,
+            "losses": 1,
+            "outcome": "faster"
+          }
+        }
+      },
+      "full": {
+        "samples_ns": {
+          "candidate": [
+            1187298069,
+            897939317,
+            1006830507,
+            754200953,
+            825328396,
+            884739821,
+            763058797,
+            752658072,
+            787017965,
+            895700433,
+            1055506825,
+            888409990,
+            736318813,
+            704206619,
+            787369512
+          ],
+          "previous": [
+            1010233768,
+            1320014056,
+            1063364667,
+            1077669209,
+            992932395,
+            1230202366,
+            922131685,
+            1034540088,
+            1016554841,
+            1064976003,
+            1445503312,
+            1118719395,
+            1114918598,
+            922364132,
+            973614007
+          ]
+        },
+        "median_ns": {
+          "candidate": 825328396,
+          "previous": 1063364667
+        },
+        "comparisons": {
+          "previous": {
+            "wins": 14,
+            "losses": 1,
+            "outcome": "faster"
+          }
+        }
+      }
+    },
+    "memory": {
+      "available": true,
+      "samples": {
+        "candidate": [
+          {
+            "available": true,
+            "baseline_kib": 36300,
+            "peak_kib": 76384,
+            "incremental_kib": 40084
+          },
+          {
+            "available": true,
+            "baseline_kib": 36300,
+            "peak_kib": 76384,
+            "incremental_kib": 40084
+          },
+          {
+            "available": true,
+            "baseline_kib": 36296,
+            "peak_kib": 76384,
+            "incremental_kib": 40088
+          }
+        ],
+        "previous": [
+          {
+            "available": true,
+            "baseline_kib": 36300,
+            "peak_kib": 105200,
+            "incremental_kib": 68900
+          },
+          {
+            "available": true,
+            "baseline_kib": 36300,
+            "peak_kib": 105208,
+            "incremental_kib": 68908
+          },
+          {
+            "available": true,
+            "baseline_kib": 36300,
+            "peak_kib": 105208,
+            "incremental_kib": 68908
+          }
+        ]
+      },
+      "median_incremental_kib": {
+        "candidate": 40084,
+        "previous": 68908
+      }
+    },
+    "previous_native_sha256": "b9bccb0cce4f3af7bb223beb4ae584d69caa18579c09b692a106ae9423f37176"
+  }
+}

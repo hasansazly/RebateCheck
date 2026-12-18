@@ -1,3 +1,8 @@
 * text=auto eol=lf
 benchmarks/original/** -text
 *.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+*.zip -text
+
+*.xlsx -text
+*.tsv -text

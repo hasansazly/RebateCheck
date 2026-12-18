@@ -1,0 +1,6 @@
+Measured tiny
+Measured medium
+Measured dense
+Measured needle
+Measured mixed
+Measured wide

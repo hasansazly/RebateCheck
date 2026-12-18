@@ -1,0 +1,489 @@
+{
+  "seed": "9628aa245ebf73b815959e632403bd5c",
+  "batches": 400,
+  "records": 23005,
+  "clean": 80,
+  "scores": {
+    "all_notes": {
+      "tp": 933,
+      "fp": 864,
+      "fn": 0,
+      "precision": 0.5191986644407346,
+      "recall": 1.0,
+      "f1": 0.6835164835164835
+    },
+    "ignore_notes": {
+      "tp": 769,
+      "fp": 0,
+      "fn": 164,
+      "precision": 1.0,
+      "recall": 0.8242229367631297,
+      "f1": 0.9036427732079906
+    },
+    "configured": {
+      "tp": 933,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 933,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 730,
+        "fp": 864,
+        "fn": 0,
+        "precision": 0.45796737766624845,
+        "recall": 1.0,
+        "f1": 0.6282271944922547
+      },
+      "ignore_notes": {
+        "tp": 566,
+        "fp": 0,
+        "fn": 164,
+        "precision": 1.0,
+        "recall": 0.7753424657534247,
+        "f1": 0.8734567901234568
+      },
+      "configured": {
+        "tp": 730,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 730,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 203,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true
+}
+{
+  "seed": "324777406f4ce472e69c5af3659325ea",
+  "batches": 600,
+  "records": 34392,
+  "clean": 120,
+  "scores": {
+    "all_notes": {
+      "tp": 1386,
+      "fp": 1328,
+      "fn": 0,
+      "precision": 0.5106853352984525,
+      "recall": 1.0,
+      "f1": 0.6760975609756098
+    },
+    "ignore_notes": {
+      "tp": 1157,
+      "fp": 0,
+      "fn": 229,
+      "precision": 1.0,
+      "recall": 0.8347763347763347,
+      "f1": 0.9099488792764452
+    },
+    "configured": {
+      "tp": 1386,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "candidate": {
+      "tp": 1386,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "phases": {
+    "claim": {
+      "all_notes": {
+        "tp": 1068,
+        "fp": 1328,
+        "fn": 0,
+        "precision": 0.44574290484140233,
+        "recall": 1.0,
+        "f1": 0.6166281755196305
+      },
+      "ignore_notes": {
+        "tp": 839,
+        "fp": 0,
+        "fn": 229,
+        "precision": 1.0,
+        "recall": 0.7855805243445693,
+        "f1": 0.8799160985841636
+      },
+      "configured": {
+        "tp": 1068,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 1068,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "memo": {
+      "all_notes": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ignore_notes": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "configured": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "candidate": {
+        "tp": 318,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "passed": true,
+  "identical_reports": 600,
+  "controls": {
+    "accepted": 120,
+    "omission": 120,
+    "substitution": 120
+  }
+}
+{
+  "seed": "e2b988b362ec2d310ca6bf546f67a4be",
+  "batches": 1000,
+  "records": 188000,
+  "clean": 200,
+  "balanced_changed": 800,
+  "actions": {
+    "added": 1170,
+    "modified": 2996,
+    "removed": 1170
+  },
+  "scores": {
+    "tp": 5336,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "predictions_sha256": "66a4b2af9de5d4d49aea9b7ef69e338af0d101eee361e5cbb3d6a3cc2ce07228",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "items": 2,
+      "scores": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "cc22330ed6855412adf7e5d59516974c413fbe86cd72de993a6a4b4131f0a7ac",
+      "passed": true
+    },
+    "small": {
+      "records": 1504,
+      "items": 10,
+      "scores": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "846301d6e2a6df6bd9ad293af740e005ea51d65d9a3d228641bbc0be2fc5a910",
+      "passed": true
+    },
+    "medium": {
+      "records": 24064,
+      "items": 180,
+      "scores": {
+        "tp": 180,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "7f0272f8e3fb781366a47b1954ef029ff6a0fc3801528221ef803b53d97a84a6",
+      "passed": true
+    },
+    "dense": {
+      "records": 146876,
+      "items": 8296,
+      "scores": {
+        "tp": 8296,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "f1c50da24497addeeaf0aed373c3bde3563aeced7ed9a398947094b12d361a43",
+      "passed": true
+    },
+    "needle": {
+      "records": 150000,
+      "items": 2,
+      "scores": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "predictions_sha256": "0b13e022061218a771300d9bb60e5f0bb8dae3e8d918c24eafea1377005e7745",
+      "passed": true
+    }
+  },
+  "passed": true
+}
+{
+  "seed": "145435c926da82b96ba8d076bbfddf18",
+  "pairs": 1200,
+  "clean": 240,
+  "records": 245200,
+  "scores": {
+    "tp": 6426,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "groups": {
+    "original": {
+      "tp": 5306,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mixed": {
+      "tp": 1120,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "prediction_sha256": "672f6f7e2141eda2c4e41217bba50a66717df8cd69ae4b801e35d593d5a67667",
+  "report_sha256": "593a52ee658f14d8d5569af8a11b93144cbc73fddb3474a570f8561d24523ec5",
+  "profiles": {
+    "tiny": {
+      "records": 48,
+      "changes": 2,
+      "report_sha256": "364d7e7a94b4a09d925cc45b626e35a7fb52b2f0ff087185141b2c3f8ac06eaa",
+      "keys_sha256": "0f8481a8824e9894e5d89b02069d10f14ac9f1f11932ccf80a3de7c264b2c619",
+      "file_bytes": [
+        {
+          "claims": 288,
+          "responses": 526,
+          "postings": 311
+        },
+        {
+          "claims": 385,
+          "responses": 695,
+          "postings": 386
+        }
+      ]
+    },
+    "medium": {
+      "records": 24064,
+      "changes": 162,
+      "report_sha256": "59901e21db0db067936faf79dccbc83bb067aa549f2910ba0764c83c1b725fdf",
+      "keys_sha256": "e2e63d56366820402ce2a763e4438f1987ac639e30e33b0e2241505b8776133d",
+      "file_bytes": [
+        {
+          "claims": 121644,
+          "responses": 240343,
+          "postings": 144060
+        },
+        {
+          "claims": 159186,
+          "responses": 313149,
+          "postings": 176929
+        }
+      ]
+    },
+    "dense": {
+      "records": 146876,
+      "changes": 8337,
+      "report_sha256": "08b673b0abfef5aa2384609360ecb2a48abf1c660a0a2a66e143355e13a6a8fe",
+      "keys_sha256": "35690b63b5a4a29c48d17c364f6308523cee9a8b51ee6ac7503542e2d957298b",
+      "file_bytes": [
+        {
+          "claims": 742228,
+          "responses": 1466558,
+          "postings": 879031
+        },
+        {
+          "claims": 973831,
+          "responses": 1912730,
+          "postings": 1081728
+        }
+      ]
+    },
+    "needle": {
+      "records": 150000,
+      "changes": 2,
+      "report_sha256": "d73d1c7fb041cf0005232047cc3e3a73137f2dcc935e484f072bd9caf9141d9f",
+      "keys_sha256": "88f173367528ec9ff7386a3f82d5be87290a509d4d5a51f2167d200cd308d1da",
+      "file_bytes": [
+        {
+          "claims": 953666,
+          "responses": 1544808,
+          "postings": 991161
+        },
+        {
+          "claims": 1219373,
+          "responses": 2010523,
+          "postings": 1213116
+        }
+      ]
+    },
+    "mixed": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "d317e9dc633efa58a92ad9a54f6d7a61e5b1930a35c42ff8a5c77223cca4e090",
+      "keys_sha256": "38a85c78eea175bf30535d3d8276a493573352ff9872d18b450c40a4b55b986d",
+      "file_bytes": [
+        {
+          "claims": 1018710,
+          "responses": 1681119,
+          "postings": 980350
+        },
+        {
+          "claims": 1291844,
+          "responses": 2150427,
+          "postings": 1204375
+        }
+      ]
+    },
+    "wide": {
+      "records": 148364,
+      "changes": 207,
+      "report_sha256": "bd2d4e1b575653da18471428ee89ebd47b5ae3c3bd3cb71b331fc3b7b4435e67",
+      "keys_sha256": "eb5d401cf9c8b8366fa8f2d9057c3a97cd7923c35c08364ee6dfa7f50d0756b6",
+      "file_bytes": [
+        {
+          "claims": 3243813,
+          "responses": 3906266,
+          "postings": 3132660
+        },
+        {
+          "claims": 3516845,
+          "responses": 4375512,
+          "postings": 3356598
+        }
+      ]
+    }
+  },
+  "invalid": {
+    "empty_required": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "long_text": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "leading_space": "postings.csv record 28 \u2014 Missing or invalid memo",
+    "embedded_control": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "quoted_newline": "claims.csv record 12 \u2014 Missing or invalid sku",
+    "wrong_status": "responses.csv record 43 \u2014 Unsupported status, expected ISSUED, HOLD or REJECTED",
+    "unicode_digits": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "exponent": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "oversized_amount": "claims.csv record 64 \u2014 Expected unsigned USD with up to two decimals",
+    "precision": "postings.csv record 62 \u2014 Expected unsigned USD with up to two decimals",
+    "zero_posting": "postings.csv record 62 \u2014 Use positive amounts",
+    "empty_issued_memo": "responses.csv record 43 \u2014 Issued credit needs a memo and positive amount",
+    "late_duplicate": "claims.csv record 65 \u2014 repeated identifier within supplier and branch",
+    "late_short_row": "claims.csv record 65 \u2014 Column count differs from header",
+    "quote_eof": "claims.csv record 65 \u2014 unexpected end of data",
+    "invalid_utf8": "claims.csv must be UTF-8",
+    "size_limit": "claims.csv needs a header and must be at most 5 MiB",
+    "duplicate_header": "claims.csv has duplicate column names",
+    "bad_mapping": "Mapping must name exactly the selected input tables",
+    "bad_controls": "claims.csv row control expected 0, read 64"
+  },
+  "passed": true
+}

@@ -1,0 +1,6 @@
+# Prompt 22 source review
+- [CPython C CSV reader](https://github.com/python/cpython/blob/main/Modules/_csv.c): strict state-machine reader handles quoted fields, line terminators, blank records and error order. Keep it intact; optimize post-tokenization work using the CPython C API.
+- [simdjson architecture](https://github.com/simdjson/simdjson/blob/master/doc/ondemand_design.md): separate structural parsing and typed materialization; a fast interface may avoid irrelevant objects, but validation must remain complete. JSON parser not reused for CSV.
+- [DuckDB CSV overview](https://duckdb.org/docs/stable/data/csv/overview.html): explicit schema/projection rather than inference, reject structural errors. Benchmark does not use DuckDB.
+- [pandas CSV implementation](https://github.com/pandas-dev/pandas/tree/v2.2.3/pandas/_libs/src/parser): native tokenization and typed conversion explain a structural speed advantage. Keep the previously pinned pandas adapter unmodified; no implicit missing values or floating-point cents.
+No third-party source copied. The plan is to keep standard CSV/UTF-8 handling and move exact validation, row construction and/or identity comparison into an optional, bounded C implementation, with Python as the independent fallback. Native extension is optional and requires a local toolchain; no external runtime service or dependency.

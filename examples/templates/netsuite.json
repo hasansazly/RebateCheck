@@ -1,0 +1,29 @@
+{
+  "claims": {
+    "supplier": "Vendor ID",
+    "branch": "Branch Code",
+    "claim": "Claim No",
+    "line": "Line No",
+    "sku": "Item Code",
+    "requested_usd": "Requested Amount"
+  },
+  "responses": {
+    "supplier": "Supplier ID",
+    "branch": "Branch",
+    "claim": "Claim ID",
+    "line": "Claim Line",
+    "sku": "SKU",
+    "event": "Event ID",
+    "status": "Credit Status",
+    "memo": "Credit Memo No",
+    "issued_usd": "Issued Amount",
+    "reason": "Reason"
+  },
+  "postings": {
+    "supplier": "Supplier ID",
+    "branch": "Branch ID",
+    "memo": "Memo ID",
+    "posting": "Ledger Entry ID",
+    "posted_usd": "Posted Amount USD"
+  }
+}

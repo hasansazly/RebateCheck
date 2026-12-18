@@ -22,3 +22,16 @@ The Python profiler found repeated per-character control checks and repeated fie
 On the generated 8,192-position development case, profiling showed a second file decode per table, over 200,000 individual text checks and repeated sum and sort work. The first cache-only trial reduced traced allocations but was slightly slower (149.8 versus 144.8 ms to parse). Combining row construction with validation and reusing up to 4,096 short validated strings reduced the subsequent development medians from 157.6 to 107.2 ms. Traced peaks fell from 23,537,478 to 15,865,868 bytes in that comparison. These are development observations against intermediate variants on the same host. Only the predeclared end-to-end measurement compares released versions.
 
 For the matcher, validate claim uniqueness once, index just the responses, remove each matched group and report leftover responses. Split payments contribute to one signed balance per memo. A second scan collects rows only for keys with a nonzero difference. Output remains sorted by business key.
+
+## 0.3.0 development
+
+On the development seed, a simple index of earlier rows by business key outperformed two alternatives in nine rotating runs. The comparison removes each matched key as it reads the newer rows. Entries left in the index are removals. The runner sorts only the final user-facing findings. Neither alternative reached the timing stage of the release study.
+
+| Profile | Store earlier row | Precompute value tuple and store row | Store row offset |
+|---|---:|---:|---:|
+| Small | 0.359 ms | 0.506 ms | 0.390 ms |
+| Medium | 8.343 ms | 10.301 ms | 9.151 ms |
+| Dense | 134.34 ms | 192.04 ms | 160.07 ms |
+| Needle | 118.15 ms | 141.90 ms | 145.35 ms |
+
+The preliminary run of all three panels used 25 pairs, with 139 planted keys. All methods agreed. Each large profile had its output checked separately. Profiling attributed most time on CSV inputs to parsing and validation. Retained uniqueness, field constraints, evidence and SHA-256 checks even though lighter readers can be faster. Only the separate release timing file supports the release speed comparisons.

@@ -1,5 +1,41 @@
 # Changes
 
+## 0.8.0 · Accounting imports
+
+- Added [opt-in accounting imports](docs/ACCOUNTING_IMPORT.md) for flat single-sheet XLSX, TSV and delimited UTF-8 CSV.
+- Added reviewable header suggestions, original file hashes and row numbers, and optional ordering by absolute difference.
+- Added local verification against independently supplied expected findings and control totals. Fixed quoted header punctuation and hidden worksheet defaults.
+- Included a fictional mixed-format batch and three prepared mapping examples. Actual vendor exports still require validation.
+
+## 0.7.0 · Complete audit reports
+
+- Accelerated validated matching and report construction. Retained exact cents and the compiler-free path.
+- Added a separate Decimal check for ordinary findings, a high-volume exception scenario and two more raw CSV comparators.
+- Read [the sealed benchmark](docs/BENCHMARK_070.md) for all timing panels, including missed targets and the tiny-input slowdown. The versioned benchmark supersedes older performance references in the locked README.
+
+## 0.6.0 · CSV processing
+
+- Added streaming tokenization, bounded validation reuse and independent memory measurements. See [the 0.6.0 study](docs/BENCHMARK_060.md).
+
+## 0.5.0 · Optional native strict CSV accelerator
+
+- Optional local CPython C extension; standard CSV tokenizer and dependency-free Python fallback.
+- Strict key-only raw export preflight, retaining exact validation and controls; complete reports preserve source evidence.
+- Added hostile 80-column workloads, Unicode/amount differential tests and fresh paired timing study.
+
+## 0.4.0 · Strict CSV throughput
+
+- Schema-specialized record construction preserves exact ordered reports and diagnostics.
+- New mixed-status, wide-mapped and maximum-row stress fixtures and reproducible paired benchmarks.
+- Exact 0.3.0 archive remains available for isolated historical replay.
+
+## 0.3.0 · Same-period export comparison
+
+- Compare a second set of three exports in the browser, CLI or Python. Preserve normal claim and memo reviews and show changes with both source records.
+- Use the one-cent demo to inspect two changed entries that leave every total unchanged.
+- Treat an ID replacement as a removal and addition. Preserve exact cents even for large totals. Ignore file order and equivalent decimal formatting.
+- Replay both historical releases and the [paired study](docs/BENCHMARK_030.md) with a total of 20 prompt suites.
+
 ## 0.2.0 · Export controls and memo review
 
 - Compare counts and USD totals with a separate source report before accepting a batch. Available in the browser and the command line.
@@ -14,3 +50,14 @@
 - Confirm reusable mappings and opt in to exact supplier-specific routine notes.
 - Save HTML, JSON or CSV and rerun synthetic comparisons.
 - Score external submissions separately from app tests.
+
+## 0.6.0 — Prompt 23
+- Optional streaming byte tokenizer, exact strict fallback, file-local string reuse and projected ignored columns.
+- Stream current controls with exact sum beyond 64 bits; release consumed reference indexes.
+- Preserve 0.5.0 archive and add independently sealed higher-margin speed, grammar and memory study.
+
+## 0.7.0 — Prompt 24
+
+- Build complete audit evidence without repeated row copies, accelerate singleton response matching, and optionally compare validated rows in the native extension with deterministic order.
+- Add independent exact Decimal ordinary finding oracle and high-finding report stress workloads; broaden valid raw key benchmarks to indexed pandas and SQLite.
+- Preserve 0.6.0 archive, raw parser, reporting contract and pure Python fallback.
