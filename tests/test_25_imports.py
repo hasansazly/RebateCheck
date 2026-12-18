@@ -337,3 +337,39 @@ class ReleaseAcceptance(unittest.TestCase):
                                 b'<sheetFormatPr ', b'<sheetFormatPr zeroHeight="1" ')
         with self.assertRaises(ValueError):
             a.headers(raw)
+
+
+class VendorSafeguards(unittest.TestCase):
+    def test_posting_flag_is_not_an_id(self):
+        from rebatecheck import accounting as a
+        raw = sample()
+        raw['postings'] = (b'Vendor,Date,Transaction Type,Num,Posting,Memo/Description,Full name,Amount\n'
+                           b'Example,2026-01-02,Vendor Credit,12,Yes,Text,AP,2.00\n')
+        self.assertEqual(a.suggest(a.headers(raw))['postings']['posting'], '')
+        raw['postings'] = b'supplier,branch,memo,posting,posted_usd\nS,A,M,Yes,2.00\n'
+        with self.assertRaisesRegex(ValueError,'posting ID'):
+            a.load(raw, a.suggest(a.headers(raw)))
+
+    def test_document_currency_aliases(self):
+        from rebatecheck import accounting as a
+        for name in ('DocumentCurrency','Document Currency','TXN_CURRENCY_CD','CurrencyRef.value'):
+            raw = sample()
+            row = 'supplier,branch,memo,posting,posted_usd,'+name+'\nS,A,M,J1,2.00,EUR\n'
+            raw['postings'] = row.encode()
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'currency'):
+                a.load(raw, a.suggest(a.headers(raw)))
+            raw['postings'] = row.replace('EUR','USD').encode()
+            self.assertEqual(a.load(raw, a.suggest(a.headers(raw))).rows['postings'][0]['amount'], 200)
+
+    def test_filter_noncredit_rows(self):
+        from rebatecheck import accounting as a
+        for header, bad, good in [('Transaction Type','Bill','Vendor Credit'),
+                                  ('Transaction Type','Bill Payment','Bill Credit'),
+                                  ('SupplierInvoiceIsCreditMemo','','X')]:
+            raw = sample()
+            row = 'supplier,branch,memo,Posting ID,posted_usd,'+header+'\nS,A,M,J1,2.00,'
+            raw['postings'] = (row+bad+'\n').encode()
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'credit'):
+                a.load(raw, a.suggest(a.headers(raw)))
+            raw['postings'] = (row+good+'\n').encode()
+            self.assertEqual(a.load(raw, a.suggest(a.headers(raw))).rows['postings'][0]['amount'], 200)

@@ -2,7 +2,7 @@
 
 Check what you claimed, what suppliers credited and what reached your ledger. RebateCheck links each difference to the original records, even when the grand totals balance.
 
-**0.8.0** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
+**0.8.1** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
 
 [Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_070.md) · [Changelog](CHANGELOG.md)
 
@@ -36,7 +36,7 @@ Select **Accounting exports** to combine flat, single-sheet XLSX workbooks with 
 
 Check the suggested columns, resolve blank selections and confirm the mapping. Choose **Largest absolute difference first** to review the $750 hold before the two $200 differences. Each finding represents a separate question. Adding them together can double-count money.
 
-[View the sample report locally](examples/accounting/sample-review.html) or follow the [step-by-step import guide](docs/ACCOUNTING_IMPORT.md). The QuickBooks, NetSuite and SAP examples describe prepared layouts. Validation on actual vendor exports is still open.
+[View the sample report locally](examples/accounting/sample-review.html) or follow the [step-by-step import guide](docs/ACCOUNTING_IMPORT.md). The QuickBooks, NetSuite and SAP examples describe prepared layouts. See [public sample checks](docs/PUBLIC_SAMPLES.md) for tested field conventions and limitations. Complete customer exports remain unverified.
 
 ## Command line
 

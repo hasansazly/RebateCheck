@@ -179,3 +179,11 @@ Assume a reviewer can supply independent counts, totals and a short list of expe
 - [Installed package and stress results](verification-import-080.txt) include both offline wheels from the source distribution, the 14-batch delimited workload on both paths and the separate 25,000-row workbook. The synthetic fixtures are development checks. No new timed study or holdout draw was made.
 - The existing browser job now exercises the mixed XLSX and TSV upload, column confirmation, largest-first order, JSON download and discard at 390 and 1280 pixels. Check the GitHub Actions results for platform and browser status. Local HTTP integration tests passed.
 - Field validation remains open. No authorized vendor exports were available for these checks. Use the [local validation procedure](ACCOUNTING_IMPORT.md#validate-an-import-privately) before relying on any specific QuickBooks, NetSuite or SAP layout. All bundled business records are fictional.
+
+### 0.8.1 · Prompt 25 follow-up from public samples
+
+Assumption — public documentation and integration examples can reveal unsafe interpretations even without an entire company export. A Posting yes/no field must never be treated as an entry ID, an ordinary bill must not become a supplier credit, and DocumentCurrency or TXN_CURRENCY_CD must enforce USD. Verify with fictional rows before accepting a new patch. Do not redistribute any outside records.
+
+Three new regression tests reproduced the unsafe cases on 0.8.0. Requiring an unambiguous posting ID also left an intentionally generic Posting header unassigned in a test for transaction filters. The transaction-filter fixture now supplies Posting ID. The separate flag test still exercises ambiguous Posting.
+
+**0.8.1 verified.** All 28 import tests and 163 cumulative checks passed on both [Python](verification-pure-081.txt) and [native](verification-native-081.txt) builds. Offline installations, both delimited stress runs, the 25,000-row workbook and public example checks passed. See [check output](verification-import-081.txt) and [sample scope](PUBLIC_SAMPLES.md). No private exports, live vendor sessions or externally sourced records were committed. Whole-company validation is still outstanding.

@@ -23,7 +23,16 @@ ALIASES = {
     "posted_usd": ("posted amount", "posted amount usd", "ledger amount"),
 }
 USD = re.compile(r"\$?(?:[0-9]{1,13}(?:\.[0-9]{1,2})?|[1-9][0-9]{0,2}(?:,[0-9]{3})+\.[0-9]{2})")
-CURRENCY = {"currency", "currency code", "transaction currency", "amount currency", "currency id"}
+CURRENCY = {"currency", "currency code", "transaction currency", "amount currency", "currency id",
+            "documentcurrency", "document currency", "txn currency cd", "currencyref value"}
+CREDIT_TYPES = {"vendor credit", "bill credit", "supplier credit", "vendorcredit",
+                "supplier credit memo", "vendor credit memo", "credit memo"}
+
+
+def check_posting(cells, kinds, indicators):
+    if (any(label(cells[i]) not in CREDIT_TYPES for i in kinds)
+            or any(cells[i].casefold() not in {"x", "true", "1"} for i in indicators)):
+        raise ValueError("Provide a credit-only extract and verify each transaction type")
 
 
 def label(text):
@@ -37,6 +46,9 @@ def suggest(heads):
         for key in columns:
             names = (label(key), *ALIASES[key])
             candidates = [h for h in heads[table] if label(h) in names]
+            if (key == "posting" and any(label(h) == "transaction type" for h in heads[table])):
+                # A vendor report can use Posting for a yes/no flag.
+                candidates = [h for h in candidates if label(h) != "posting"]
             result[table][key] = candidates[0] if len(candidates) == 1 else ""
     return result
 
@@ -130,6 +142,8 @@ def convert(cells, fields, currencies):
             inputs.cents(value)
         elif type(value) is not str:
             raise ValueError(f"Export {field} as text to preserve identifiers")
+        elif field == "posting" and value.casefold() in {"yes", "no", "true", "false"}:
+            raise ValueError("Use a stable posting ID instead of a yes/no flag")
         elif field == "status" and value.isascii():
             value = value.upper()
         result.append(value)
@@ -145,6 +159,11 @@ def load(raw, mapping, *, controls=None):
         name, head, source = open_table(raw[table], table)
         fields = inputs.positions(table, head, mapping[table])
         currencies = [i for i, h in enumerate(head) if label(h) in CURRENCY]
+        kinds = [i for i, h in enumerate(head) if label(h) == "transaction type"] if table == "postings" else []
+        indicators = [i for i, h in enumerate(head) if label(h) in
+                      ("supplierinvoiceiscreditmemo", "supplier invoice is credit memo")] if table == "postings" else []
+        if set(fields.values()).intersection(kinds + indicators):
+            raise ValueError("Keep credit indicators separate from business fields")
         if set(fields.values()).intersection(currencies):
             raise ValueError("Currency cannot be mapped as a business field")
         hashes[name] = hashlib.sha256(raw[table]).hexdigest()
@@ -156,6 +175,8 @@ def load(raw, mapping, *, controls=None):
             if len(cells) != len(head) or len(locations[table]) >= inputs.MAX_ROWS:
                 raise ValueError(f"{name} row {number} — check column count and row limit")
             try:
+                if kinds or indicators:
+                    check_posting(cells, kinds, indicators)
                 writer.writerow(convert(cells, fields, currencies))
             except ValueError as exc:
                 raise ValueError(f"{name} row {number} — {exc}") from exc

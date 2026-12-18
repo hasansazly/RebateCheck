@@ -1,5 +1,10 @@
 # Changes
 
+## 0.8.1 · Posting safeguards
+
+- Reject yes/no posting identifiers and mixed transaction types in accounting mode. Recognize additional document currency labels and require a positive credit indicator when supplied.
+- Document [public sample checks](docs/PUBLIC_SAMPLES.md) and their limits. No customer data or vendor connection is required.
+
 ## 0.8.0 · Accounting imports
 
 - Added [opt-in accounting imports](docs/ACCOUNTING_IMPORT.md) for flat single-sheet XLSX, TSV and delimited UTF-8 CSV.

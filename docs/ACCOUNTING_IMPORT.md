@@ -1,4 +1,4 @@
-# Accounting imports · 0.8.0
+# Accounting imports · 0.8.1
 
 Use a copy of one closed, positive-USD period. Each file must have one row of column names, then detail rows. Keep the originals. Do not send private data to a public issue tracker. This feature works locally without a compiler, API key or third-party runtime package.
 
@@ -41,9 +41,15 @@ Use independent totals from a separate source report. For a trusted prior copy o
 - Formulas, macros, hidden rows or columns, merged cells, external workbook links, rich text and additional sheets are unsupported. Some spreadsheets need a fresh flat export. Numeric identifiers are rejected because leading zeroes might already have been lost. Do not guess them. Spreadsheet formulas are never evaluated. Use trusted exports only.
 - Up to 5 MiB per input and normalized CSV, 25,000 detail rows and 80 columns. A workbook is further limited to 96 ZIP entries, 20 MiB of expanded parts and 5 MiB of decoded values. A large sparse worksheet may exceed these limits. The XLSX path reads XML in memory.
 - Positive USD amounts such as 1200, 1200.50, $1200.50 or $1,200.50. Grouped thousands require two decimal places. No signs, parentheses, scientific notation, decimal commas, rounding or currency conversion. HOLD and REJECTED require zero, a reason and an empty memo. Status case is normalized for ASCII. All other mapped text stays exact. See [business rules](USAGE.md).
-- The importer checks columns named Currency, Currency Code, Currency ID, Transaction Currency or Amount Currency for exact USD. Other unmapped columns are ignored. Confirm the currency independently even when no recognized header is present. Confirm signs, branch identities and period before import.
+- The importer checks columns named Currency, Currency Code, Currency ID, Transaction Currency, Amount Currency, DocumentCurrency, Document Currency, TXN_CURRENCY_CD or CurrencyRef.value for exact USD. Other unmapped columns are ignored. Confirm the currency independently even when no recognized header is present. Confirm signs, branch identities and period before import.
 - Repeated scoped IDs stop the batch. Separate events and postings with distinct IDs may represent valid splits. Excesses, short credits, partial postings and missing postings use the original matching rules. The tool cannot establish intent or identify every duplicate with a new ID.
 - Row numbers refer to the original worksheet row or starting line of the delimited record. Filenames in the report are role labels inferred from content. SHA-256 fingerprints cover the original uploaded bytes. The report shows normalized money and status, so keep the original files for comparison.
+
+## Posting safeguards
+
+A column labeled Posting alongside Transaction Type may be a yes/no flag. Select a separate stable posting identifier. Accounting mode rejects yes, no, true and false as posting IDs. When present, Transaction Type must indicate a vendor credit, bill credit, supplier credit, vendorcredit, credit memo or supplier credit memo. SupplierInvoiceIsCreditMemo must be X, true or 1 when present. Unsupported rows stop the entire batch. Export credit detail separately and verify the totals before retrying.
+
+See [public sample checks](PUBLIC_SAMPLES.md) for the evidence behind these rules.
 
 ## Preparing vendor data
 
