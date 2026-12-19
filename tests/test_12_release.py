@@ -53,7 +53,7 @@ class Delivery(unittest.TestCase):
                 self.assertTrue(target.is_relative_to(ROOT) and target.exists(),(f.name,link))
 
     def test_no_private_sources(self):
-        files=[str(f.relative_to(ROOT)) for f in ROOT.rglob('*.csv')
+        files=[f.relative_to(ROOT).as_posix() for f in ROOT.rglob('*.csv')
                if not any(part.startswith('.') or part in ('dist','build','private','reports') for part in f.relative_to(ROOT).parts)]
         for f in files:
             self.assertTrue(f.startswith(('benchmarks/original/example/','examples/offsets/',
