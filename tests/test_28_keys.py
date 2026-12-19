@@ -37,6 +37,22 @@ class Keys(unittest.TestCase):
             self.assertEqual(list(inputs._native.tokenize(raw, csv.field_size_limit(),
                                                           inputs._tail_reader)), rows)
 
+    def test_quote_unescape_across_scratch_boundary(self):
+        # Length is the encoded CSV token, excluding its outer quotes.
+        rows = [['é"' + 'x' * (size - 4), '00' + str(i)]
+                for i, size in enumerate((255, 256, 257, 781))]
+        rows.extend(rows[::-1])
+        stream = io.StringIO(newline='')
+        csv.writer(stream, quoting=csv.QUOTE_ALL).writerows(rows)
+        raw = stream.getvalue().encode('utf-8')
+        self.assertEqual(list(inputs._tail_reader(raw, 0)), rows)
+        if inputs._native is not None:
+            native = inputs._native.tokenize
+            self.assertEqual(list(native(raw, csv.field_size_limit(), inputs._tail_reader)), rows)
+            malformed = raw.replace(b'\xc3\xa9', b'\xff\xff', 1)
+            with self.assertRaises(UnicodeDecodeError):
+                list(native(malformed, csv.field_size_limit(), inputs._tail_reader))
+
     def test_development_dialects_and_controls(self):
         for i in range(12):
             a, ma, b, mb, truth = dialect.dialect("development-28/keys/" + str(i), 96,

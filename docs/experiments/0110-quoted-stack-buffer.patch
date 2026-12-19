@@ -1,0 +1,23 @@
+diff --git a/rebatecheck/_tokenizer.h b/rebatecheck/_tokenizer.h
+index 2f1a94b..6fb50c1 100644
+--- a/rebatecheck/_tokenizer.h
++++ b/rebatecheck/_tokenizer.h
+@@ -69,7 +69,8 @@ static PyObject *token_value(TokenReader *self,const char *p,Py_ssize_t n,int es
+     else {
+         // Unescape into an owned temporary byte buffer. Quote pairs were
+         // checked during structural scanning; no writes to the input.
+-        char *buf=PyMem_Malloc((size_t)n);
++        char scratch[256];
++        char *buf=n<=(Py_ssize_t)sizeof(scratch)?scratch:PyMem_Malloc((size_t)n);
+         if(!buf) return PyErr_NoMemory();
+         Py_ssize_t out=0;
+         for(Py_ssize_t i=0;i<n;i++) {
+@@ -77,7 +78,7 @@ static PyObject *token_value(TokenReader *self,const char *p,Py_ssize_t n,int es
+             if(p[i]=='"' && i+1<n && p[i+1]=='"') i++;
+         }
+         v=PyUnicode_DecodeUTF8(buf,out,"strict");
+-        PyMem_Free(buf);
++        if(buf!=scratch) PyMem_Free(buf);
+     }
+     if(v && valid) *valid=text_ok(v,0);
+     if(v && entry) {

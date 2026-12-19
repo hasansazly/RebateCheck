@@ -232,3 +232,14 @@ Run `python3 tools/profile_scoped_matching.py BASELINE_DIR --rows 64 256 12000` 
 - Next experiment: on an isolated candidate, minimize the projected reader's allocated row container for canonical fields or avoid repeated Unicode construction on exact repeated tokens. Check escaped fields, invalid UTF-8 precedence, tabs/leading zeros, and same ID across scopes before pairing it against v0.10.0 and dev0. Keep the fallback and complete evidence outputs unchanged.
 
 Fresh Linux/CPython 3.12.16 verification: all 182 checks passed separately in native and compiler-free checkouts. The probe also passed a four-case CLI smoke run.
+
+### Prompt 28 · Rejected quoted-field stack experiment
+
+Tested a [bounded candidate patch](experiments/0110-quoted-stack-buffer.patch) that avoids a heap allocation for native CSV unescaping at or below 256 raw bytes, while retaining the heap path for larger fields. The boundary regression covers 255/256/257 bytes, a larger token, doubled quotes, multibyte text, leading zeros and a decoding failure. The production parser is unmodified in this checkpoint; the patch is evidence, not the selected implementation.
+
+Run `git apply docs/experiments/0110-quoted-stack-buffer.patch` only in a throwaway checkout of this checkpoint, rebuild the candidate extension, and use `python3 tools/profile_scoped_matching.py BASELINE_DIR --rows 64 12000` with and without `--escaped`. Build the baseline extension separately. [All 32 development measurements](development-0110-escaped-stack.jsonl) retain 15 repetitions per operation and case, against dev0 and v0.10.0. All fixture changed keys matched the Decimal oracle, planted truth, and both implementation paths. Comparison numbers below are percentage differences of preflight medians, not paired win rates.
+
+- Against dev0 with escaped SKUs, the median reduction across four 12,000-row profiles was 2.25%; one slowed by 3.82%. One small escaped profile slowed by 21.63%. Three of four large plain profiles were slower; the median change was a 2.66% regression. Against v0.10.0, only one of four large escaped cases was faster. These measurements did not support release selection; warm claims-dominated profiles are not complete reports or a Polars/DuckDB comparison.
+- Keep the boundary regression and paired development tool. Next, build one narrowly scoped projected-row experiment with malformed-record and exact-key parity; if it fails to show reliable end-to-end progress, document the misses and use the best verified baseline for cross-platform and release-readiness work rather than tune indefinitely. Do not use a sealed draw to choose between experiments.
+
+All 183 cumulative checks passed on Linux/CPython 3.12.16 for the experimental native build, the unchanged native build, and the compiler-free checkout.

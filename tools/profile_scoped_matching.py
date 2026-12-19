@@ -16,7 +16,7 @@ from benchmarks.v0100.history import modules_at
 from rebatecheck import changes, inputs
 
 
-def fixture(rows, shared_claims, use_unicode):
+def fixture(rows, shared_claims, use_unicode, escaped=False):
     groups = {"claims": [], "responses": [], "postings": []}
     sized_id = "é" if use_unicode else "e-"
     truth = set()
@@ -24,7 +24,8 @@ def fixture(rows, shared_claims, use_unicode):
     for i in range(rows):
         key = ("S" + str(i % 32).zfill(2), "branch",
                sized_id + str(i // 32 if shared_claims else i).zfill(6), "01")
-        row = [*key, sized_id + "sku", 10001]
+        sku = sized_id + '"sku"' + str(i).zfill(6) if escaped else sized_id + "sku"
+        row = [*key, sku, 10001]
         groups["claims"].append(row)
         if i % 31 == 0:
             updated.append([*row[:-1], row[-1] + 1])
@@ -38,8 +39,8 @@ def fixture(rows, shared_claims, use_unicode):
     return before, after, truth
 
 
-def profile(baseline, rows, shared_claims, use_unicode):
-    before, after, truth = fixture(rows, shared_claims, use_unicode)
+def profile(baseline, rows, shared_claims, use_unicode, escaped=False):
+    before, after, truth = fixture(rows, shared_claims, use_unicode, escaped)
     old_inputs, old, _ = baseline
     data = before[0]["claims"]
     reader = inputs._native
@@ -85,7 +86,7 @@ def profile(baseline, rows, shared_claims, use_unicode):
             samples[stage].append(elapsed_ms)
             del actual
     return {"rows_per_export": rows, "shared_claim_ids_across_scopes": shared_claims,
-            "unicode": use_unicode, "claim_bytes": len(data), "changed_keys": len(truth),
+            "unicode": use_unicode, "escaped_skus": escaped, "claim_bytes": len(data), "changed_keys": len(truth),
             "samples_ms": samples, "medians_ms": {k: median(v) for k, v in samples.items()}}
 
 
@@ -93,6 +94,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("--rows", type=int, nargs="+", default=[256, 12000])
+    parser.add_argument("--escaped", action="store_true", help="Use unique SKUs with doubled quotes")
     args = parser.parse_args()
     if any(not 1 <= rows <= 25000 for rows in args.rows):
         parser.error("--rows must be between 1 and 25000")
@@ -102,7 +104,7 @@ def main():
         for rows in args.rows:
             for shared in (False, True):
                 for use_unicode in (False, True):
-                    print(json.dumps(profile(baseline, rows, shared, use_unicode)), flush=True)
+                    print(json.dumps(profile(baseline, rows, shared, use_unicode, args.escaped)), flush=True)
 
 
 if __name__ == "__main__":
