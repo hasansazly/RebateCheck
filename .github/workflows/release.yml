@@ -15,9 +15,9 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -U pip "setuptools>=77" wheel build
       - run: python tools/verify.py
-      - run: python -m build --wheel --no-isolation
+      - run: python tools/package_smoke.py --outdir dist
       - run: git archive --prefix=RebateCheck/ --format=zip -o dist/RebateCheck-source.zip HEAD
-      - run: cd dist && sha256sum *.whl *.zip > SHA256SUMS
+      - run: cd dist && sha256sum *.tar.gz *.whl *.zip > SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: rebatecheck-for-review

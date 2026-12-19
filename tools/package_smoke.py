@@ -1,10 +1,13 @@
 """Build source-distribution wheels and verify isolated native/pure installs."""
+import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import tomllib
 import zipfile
 
 from build_native import build_env as compiler_environment
@@ -21,6 +24,15 @@ def run(args, cwd, env, expected=0):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--outdir", type=Path, help="Save verified build artifacts to an empty directory")
+    args = parser.parse_args()
+    destination = args.outdir.resolve() if args.outdir else None
+    if destination is not None and destination.exists() and (
+            not destination.is_dir() or any(destination.iterdir())):
+        parser.error("--outdir must be absent or empty")
+    with (ROOT / "pyproject.toml").open("rb") as project:
+        expected_version = tomllib.load(project)["project"]["version"]
     env = {k: v for k, v in os.environ.items()
            if k not in ("PYTHONHOME", "PYTHONPATH", "REBATECHECK_PURE_PYTHON")}
     env.update(PIP_NO_INDEX="1", PIP_DISABLE_PIP_VERSION_CHECK="1", PYTHONUTF8="1")
@@ -31,6 +43,7 @@ def main():
             ROOT, env)
         (sdist,) = work.glob("*.tar.gz")
         outputs = {}
+        artifacts = [sdist]
         for mode in ("pure", "native"):
             target = work / mode
             target.mkdir()
@@ -41,6 +54,7 @@ def main():
             run([py, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps",
                  "--wheel-dir", target, sdist], work, build_env)
             (wheel,) = target.glob("*.whl")
+            artifacts.append(wheel)
             with zipfile.ZipFile(wheel) as archive:
                 if archive.testzip() is not None:
                     raise RuntimeError("Corrupt wheel")
@@ -61,6 +75,8 @@ def main():
             sample = Path(package.decode("utf-8").strip()).resolve()
             if not sample.is_relative_to(install.resolve()):
                 raise RuntimeError("Package did not load from the isolated install")
+            if run([cli, "--version"], work, env).decode().strip() != expected_version:
+                raise RuntimeError("Installed CLI version differs from project metadata")
             raw = run([cli, "check", sample], work, env, expected=1)
             if len(json.loads(raw)["exceptions"]) != 3:
                 raise RuntimeError("Bundled CLI demo did not produce three findings")
@@ -74,6 +90,10 @@ def main():
             print(f"{mode}: source distribution, isolated wheel, CLI and server demos passed")
         if outputs["pure"] != outputs["native"]:
             raise RuntimeError("Demo reports differ between backends")
+        if destination is not None:
+            destination.mkdir(parents=True, exist_ok=True)
+            for artifact in artifacts:
+                shutil.copy2(artifact, destination / artifact.name)
 
 
 if __name__ == "__main__":

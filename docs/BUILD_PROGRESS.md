@@ -280,3 +280,7 @@ Local Linux/CPython 3.12.16: both isolated wheels loaded the intended backend an
 Added the [private-export pilot checklist](PRIVATE_EXPORT_PILOT.md) and a CI-ready fictional rehearsal for success, wrong source evidence, a one-cent difference, and a failed independent control. No real vendor exports were supplied or used. Real-file validation remains unverified and does not block documentation and release packaging.
 
 The four-case rehearsal and all 184 existing checks passed on both native and compiler-free Linux builds. The next checkpoint prepares GitHub-ready packaging, a demo walkthrough and release notes without claiming unverified vendor coverage.
+
+### GitHub-ready 1.0.0rc1 candidate
+
+Prepared the first 1.0 prerelease candidate with consistent package and CLI metadata, the [demo walkthrough](DEMO_WALKTHROUGH.md), and [draft release notes](RELEASE_100RC1.md). The review-only workflow now builds and verifies the source distribution and both wheel variants before generating checksums. No publication, tag, default-branch merge, or real-export certification.
