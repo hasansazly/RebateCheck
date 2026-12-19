@@ -266,3 +266,9 @@ The [frozen protocol](STUDY_0110.md) reuses the unchanged pinned adapters, rotat
 One committed draw `0964111d0af733ea002e37243cd095603abc4f9d482dac337d5893534615c364`; sealed evidence index `4ff42f475e2dae59c8be6c8faf9fc27775f8124f8e4a314474fbba29514611a1`. The [complete results](BENCHMARK_0110.md) cover 127 pairs, 786,294 source records, 21,343/21,343 changed keys and zero false alerts or misses on all four implementations. Two classified speed leads per competitor; both speed goals missed. Total peak RSS was lower on every profile; incremental memory won 7/7 against Polars and 2/7 against DuckDB. Audit and independent answer replay passed. All 184 cumulative checks passed on the selected native and compiler-free Linux builds.
 
 Next: cross-platform install and demo QA, including Windows; then independent local validation readiness and GitHub-ready docs/release packaging. Do not claim real-export coverage without authorized data or spend another prompt chasing the same speed target. Keep this evidence tied to the final evidence commit and validate it in an isolated checkout.
+
+### Cross-platform and installed package QA · started
+
+Added an isolated source-distribution wheel check and a Windows CPython 3.12 CI entry. The same installed package check is configured on Linux and macOS 3.12. The older install test now resolves the virtual environment's executable paths on both POSIX and Windows. The POSIX launcher syntax check still runs on POSIX systems.
+
+Local Linux/CPython 3.12.16: both isolated wheels loaded the intended backend and produced identical CLI reports (three findings, exit 1); bundled web demos passed on each. The new check caught a native wheel silently falling back to pure Python on this host before the build was pointed at the available compiler. Hosted Windows and macOS results remain pending. See [release readiness](RELEASE_READINESS.md) for the evidence and publication gates.
