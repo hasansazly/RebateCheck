@@ -10,16 +10,14 @@ from rebatecheck import changes, inputs
 
 
 class Keys(unittest.TestCase):
-    def test_bounded_reader_capacity(self):
-        # The compiler-free implementation has no tokenizer allocation.
-        self.assertEqual(list(inputs._tail_reader(b"a,b\r\n", 0)), [["a", "b"]])
-        if inputs._native is not None:
-            for n, capacity in ((0, 16), (64, 16), (1024, 16), (1025, 32),
-                                (4096, 64), (131072, 2048), (200000, 2048)):
-                reader = inputs._native.tokenize(b"x" * n, csv.field_size_limit(),
-                                                  inputs._tail_reader)
-                self.assertEqual(reader.cache_capacity, capacity)
-                self.assertLessEqual(reader.cache_capacity, 2048)
+    def test_empty_and_short_tokenizers_agree(self):
+        for raw in (b"", b"a,b\r\n", b"\xef\xbb\xbfa,b\r\n", b"\r\na,b\r\n"):
+            with self.subTest(raw=raw):
+                expected = list(inputs._tail_reader(raw, 3 if raw.startswith(b"\xef\xbb\xbf") else 0))
+                self.assertEqual(expected, [] if not raw else ([[], ["a", "b"]] if raw.startswith(b"\r") else [["a", "b"]]))
+                if inputs._native is not None:
+                    self.assertEqual(list(inputs._native.tokenize(
+                        raw, csv.field_size_limit(), inputs._tail_reader)), expected)
 
     def test_cache_collision_and_eviction(self):
         # Identical first and last eight bytes and length force cache

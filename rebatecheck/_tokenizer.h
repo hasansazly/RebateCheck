@@ -20,7 +20,6 @@ typedef struct {
     const char *data;
     Py_ssize_t size, pos, limit;
     TokenEntry *cache;
-    unsigned cache_size;
     int projected, width, money_col, has_valid;
     int compact, field_count, money_valid;
     unsigned long long money_amount;
@@ -31,7 +30,7 @@ typedef struct {
 
 static void token_dealloc(TokenReader *self) {
     if(self->cache) {
-        for(unsigned i=0;i<self->cache_size;i++) Py_XDECREF(self->cache[i].value);
+        for(int i=0;i<TOKEN_CACHE;i++) Py_XDECREF(self->cache[i].value);
         PyMem_Free(self->cache);
     }
     Py_XDECREF(self->blob);
@@ -49,13 +48,13 @@ static unsigned token_slot(const char *p, Py_ssize_t n) {
     } else if(n) memcpy(&a,p,(size_t)n);
     uint64_t h=(a^(b*UINT64_C(0x9e3779b97f4a7c15))^((uint64_t)n*UINT64_C(0xbf58476d1ce4e5b9)));
     h ^= h >> 30; h *= UINT64_C(0xbf58476d1ce4e5b9);h ^= h >> 27;
-    return (unsigned)h;
+    return (unsigned)h & (TOKEN_CACHE-1);
 }
 
 static PyObject *token_value(TokenReader *self,const char *p,Py_ssize_t n,int escaped,int *valid) {
     TokenEntry *entry=NULL;
     if(n && n<=128 && self->cache) {
-        entry=&self->cache[(token_slot(p,n) ^ (escaped ? 1u : 0u)) & (self->cache_size-1)];
+        entry=&self->cache[token_slot(p,n) ^ (escaped ? 1u : 0u)];
         if(entry->value && entry->length==n && entry->escaped==escaped && memcmp(entry->start,p,(size_t)n)==0) {
             if(valid) {
                 if(entry->valid<0) entry->valid=text_ok(entry->value,0);
@@ -178,15 +177,6 @@ fail:
     return NULL;
 }
 
-/* Private read-only diagnostic for allocation regression tests. */
-static PyObject *token_capacity(TokenReader *reader,void *closure) {
-    (void)closure;
-    return PyLong_FromUnsignedLong(reader->cache_size);
-}
-static PyGetSetDef token_getset[]={
-    {"cache_capacity",(getter)token_capacity,NULL,"Allocated token cache slots",NULL},
-    {NULL}
-};
 static PyTypeObject TokenType={
     PyVarObject_HEAD_INIT(NULL,0)
     .tp_name="rebatecheck._native.TokenReader",
@@ -194,7 +184,6 @@ static PyTypeObject TokenType={
     .tp_flags=Py_TPFLAGS_DEFAULT,
     .tp_dealloc=(destructor)token_dealloc,
     .tp_iter=PyObject_SelfIter,
-    .tp_getset=token_getset,
     .tp_iternext=(iternextfunc)token_next
 };
 
@@ -212,13 +201,7 @@ static PyObject *tokenize(PyObject *self,PyObject *args) {
     reader->size=PyBytes_GET_SIZE(blob);reader->pos=0;reader->limit=limit;
     reader->compact=0;reader->field_count=0;reader->money_valid=0;reader->money_amount=0;
     reader->projected=0;reader->width=0;reader->money_col=-1;reader->has_valid=0;memset(reader->project,0,sizeof(reader->project));
-    /* Avoid zeroing and scanning a full 2048-slot cache for tiny files.
-     * The power-of-two mask preserves exact collision-checked semantics.
-     * Keep the previous maximum and large-input allocation unchanged. */
-    reader->cache_size=16;
-    while(reader->cache_size<TOKEN_CACHE && reader->size>(Py_ssize_t)reader->cache_size*64)
-        reader->cache_size*=2;
-    reader->cache=PyMem_Calloc(reader->cache_size,sizeof(TokenEntry));
+    reader->cache=PyMem_Calloc(TOKEN_CACHE,sizeof(TokenEntry));
     if(!reader->cache) {Py_DECREF(reader);return PyErr_NoMemory();}
     if(reader->size>=3 && memcmp(reader->data,"\xef\xbb\xbf",3)==0) reader->pos=3;
     return (PyObject*)reader;
