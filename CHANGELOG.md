@@ -1,5 +1,15 @@
 # Changes
 
+## 0.10.0 · Strict compact key preflight
+
+- Store native compact payload cents and seen markers inline. Project selected fields without materializing ignored cells and validate raw money spans exactly. Retain full CSV grammar validation and the standard fallback.
+- Add eight focused regression tests, both backend CI paths and the [sealed comparative study](docs/BENCHMARK_0100.md), including all missed targets.
+
+## 0.9.0 · CSV comparison and memory study
+
+- Added optional Polars and DuckDB comparisons, isolated memory measurements and offline verification of the [study results](docs/BENCHMARK_090.md).
+- Kept the 0.8.1 application behavior and zero runtime dependencies. The full 0.8.1 source archive is preserved alongside earlier versions.
+
 ## 0.8.1 · Posting safeguards
 
 - Reject yes/no posting identifiers and mixed transaction types in accounting mode. Recognize additional document currency labels and require a positive credit indicator when supplied.

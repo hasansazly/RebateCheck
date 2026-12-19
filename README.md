@@ -2,9 +2,9 @@
 
 Check what you claimed, what suppliers credited and what reached your ledger. RebateCheck links each difference to the original records, even when the grand totals balance.
 
-**0.8.1** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
+**0.10.0** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
 
-[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_070.md) · [Changelog](CHANGELOG.md)
+[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_0100.md) · [Changelog](CHANGELOG.md)
 
 ![Two line discrepancies disappear inside matching $200 totals](docs/assets/offsets.svg)
 
@@ -72,6 +72,8 @@ For this command, **0** means agreement with the supplied expectations. The demo
 
 | Version | Scope | Result |
 |---|---|---|
+| 0.10.0 | [Strict large-file study](docs/BENCHMARK_0100.md) | Exact agreement on 21,378 changes across 127 synthetic pairs; 5/5 large-profile speed leads vs 0.9.0, 2/7 vs Polars and 2/7 vs DuckDB. See all losses and limits. |
+| 0.9.0 | [Polars and DuckDB](docs/BENCHMARK_090.md) | All four paths matched 21,391 changes on 127 synthetic pairs. RebateCheck had the lowest total peak memory on all seven workloads. Both comparators were faster on the five large workloads. |
 | 0.8.0 | [Import development checks](docs/BUILD_PROGRESS.md#prompt-25--release-acceptance) | 14 synthetic batches containing 1,050,000 delimited rows, plus a separate workbook with 25,000 claim rows |
 | 0.7.0 | [Locked CSV comparison](docs/BENCHMARK_070.md) | 13,331 planted changes detected across 1,870 synthetic pairs with zero false alerts or misses |
 | 0.7.0 | [Timing study](docs/STUDY_070.md) | 179 of 180 paired raw CSV measurements faster than three specific pandas and SQLite workflows. Only two of five engineering targets met. The report storm missed both thresholds and tiny raw preflight slowed down. |
@@ -86,6 +88,6 @@ Use a virtual environment to install the package or run verification. The defaul
     python -m pip install .
     rebatecheck web
 
-For the full source test suite, use `python3 tools/verify.py`. To exercise the optional native backend, run `python3 tools/build_native.py` with a C compiler and repeat the suite. Run `python3 tools/import_stress.py` to repeat the delimited stress checks. The optional spreadsheet generator in `tools/excel_stress.py` requires XlsxWriter. Reproduce the sealed historical checks in isolated directories with `python3 -m benchmarks.v080.history`.
+For the full source test suite, use `python3 tools/verify.py`. To exercise the optional native backend, run `python3 tools/build_native.py` with a C compiler and repeat the suite. Run `python3 tools/import_stress.py` to repeat the delimited stress checks. The optional spreadsheet generator in `tools/excel_stress.py` requires XlsxWriter. Reproduce the sealed historical checks in isolated directories with `python3 -m benchmarks.v080.history` and `python3 -m benchmarks.v0100.history`.
 
 [Build history](docs/BUILD_PROGRESS.md) · [Earlier studies](docs/BENCHMARK_030.md) · [Contributor guide](CONTRIBUTING.md) · [License](LICENSE)

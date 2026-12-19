@@ -399,3 +399,33 @@ Use one entry per stage. Include the stage number, test command, observed test c
     python3 -m unittest -v tests.test_25_imports
 
 **Save before proceeding** — Keep accounting files private and identify any outstanding real-file validation. The public repository contains fictional fixtures only.
+
+### Prompt 26 · Compare CSV latency and peak memory
+
+**Start when** — Prompt 25 verified.
+
+1. Preserve 0.8.1, specify the common workload and decision rules and write the acceptance tests.
+2. Implement optional Polars and DuckDB full joins with exact money and scoped text identities. Retain the local dependency-free application.
+3. Check development inputs, lock candidate and environment, draw one new seed and compare exact keys against independent answers before timing. Measure memory in fresh processes.
+4. Publish every comparison and limitation, verify evidence, run the full regression suite and check installation with and without native code.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_26_engines
+
+**Save before proceeding** — Retain the lock, draw, raw measurements and prior studies. Separate key preflight from complete reports.
+
+### Prompt 27 · Optimize large-file processing for Polars and DuckDB comparison
+
+**Start when** — Prompt 26 verified.
+
+1. Archive 0.9.0 exactly, preserve its evidence through isolated replay, and preregister large-input correctness and performance gates.
+2. Profile development CSVs and refine native compact processing without bypassing validation, exact cents, or scoped identity.
+3. Compare strict native and pure paths against the independent oracle, old release, malformed cases, and both unchanged competitor adapters.
+4. Seal one candidate, draw once, retain raw latency and memory evidence, report all missed targets, and verify clean builds.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_27_large
+
+**Save before proceeding** — Preserve all results, including losses, and separate development measurements from release evidence.

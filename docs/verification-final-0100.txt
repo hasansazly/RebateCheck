@@ -1,0 +1,5 @@
+----------------------------------------------------------------------
+Ran 14 tests in 1.192s
+
+OK
+Native and compiler-free wheels built offline from a clean source copy, installed in separate fresh environments, loaded the expected backend and returned 1 for the review sample. Their JSON reports were byte-identical.
