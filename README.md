@@ -2,9 +2,9 @@
 
 Check what you claimed, what suppliers credited and what reached your ledger. RebateCheck links each difference to the original records, even when the grand totals balance.
 
-**0.10.0** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
+**1.0.0rc1 (release candidate)** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
 
-[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_0100.md) · [Changelog](CHANGELOG.md)
+[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_0110.md) · [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) · [Changelog](CHANGELOG.md)
 
 ![Two line discrepancies disappear inside matching $200 totals](docs/assets/offsets.svg)
 
@@ -13,6 +13,8 @@ Check what you claimed, what suppliers credited and what reached your ledger. Re
 Download and unzip the repository, or clone it with Git. Open a terminal in the folder containing this README.
 
     python3 -m rebatecheck web
+
+On Windows, use `py -3 -m rebatecheck web` if `python3` is unavailable.
 
 Choose **Run demo** to inspect a short credit, a hold and a missing posting. Open **View source records** on any finding. Choose **Discard batch** to clear the session. Use **Run one-cent demo** to compare two copies of the same period.
 
@@ -69,6 +71,8 @@ For this command, **0** means agreement with the supplied expectations. The demo
 - Use trusted files and keep private exports out of Git, screenshots and issue reports. See [security and retention](SECURITY.md).
 
 ## Evidence and reproduction
+
+The independent [Prompt 28 qualification](docs/BENCHMARK_0110.md) detected all **21,343** planted changes with zero false alerts on 127 synthetic pairs. RebateCheck used less total peak memory than both engines on all seven profiles; it was clearly faster on two. Read the full results and scope before comparing engines.
 
 | Version | Scope | Result |
 |---|---|---|
