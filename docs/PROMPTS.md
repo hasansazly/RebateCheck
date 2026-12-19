@@ -429,3 +429,18 @@ Use one entry per stage. Include the stage number, test command, observed test c
     python3 -m unittest -v tests.test_27_large
 
 **Save before proceeding** — Preserve all results, including losses, and separate development measurements from release evidence.
+
+### Prompt 28 · Reduce startup overhead and profile exact scoped matching
+
+**Start when** — Prompt 27 verified.
+
+1. Preserve the verified 0.10.0 snapshot and its sealed evidence; create a separate development candidate and reproduce a specific inefficiency with new development fixtures.
+2. Reduce native startup allocation and profile string decoding, canonical field extraction, and exact scoped-key matching. Retain strict validation and collision-checked equality.
+3. Compare both backends with the independent oracle, controls, malformed records, unchanged engines and 0.10.0 on separate development inputs before selecting any release candidate.
+4. Freeze the candidate and environment before a single fresh draw; report every speed and memory result, preserve the evidence, and verify isolated builds.
+
+**Run the acceptance check**
+
+    python3 -m unittest -v tests.test_28_keys
+
+**Save before proceeding** — Preserve 0.10.0 byte-for-byte; no tuning on the prior draw, no unsupported competitive or real-data claim.
