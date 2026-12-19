@@ -1,22 +1,24 @@
 /* Optional CPython accelerator. MIT; original RebateCheck implementation.
- * CSV tokenization, UTF-8 decoding, header/mapping validation and hashes stay
- * in Python's standard-library path. No raw buffer parsing or external libs.
- * The GIL is held; every object is owned/borrowed using the public C API.
+ * Python validates whole-file UTF-8, headers/mappings and computes SHA-256.
+ * The bounded tokenizer delegates unusual CSV syntax to the strict reader.
+ * The GIL is held; objects are owned/borrowed using the public C API.
  */
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include <stdint.h>
+#include <stddef.h>
 #include "_tokenizer.h"
 
 typedef struct {
     const char *name;
     int n, money, nk, keys[4];
+    unsigned keymask;
     const char *fields[10];
 } Schema;
 static const Schema schemas[] = {
-    {"claims",6,5,4,{0,1,2,3},{"supplier","branch","claim","line","sku","requested_usd"}},
-    {"responses",10,8,3,{0,1,5},{"supplier","branch","claim","line","sku","event","status","memo","issued_usd","reason"}},
-    {"postings",5,4,3,{0,1,3},{"supplier","branch","memo","posting","posted_usd"}}
+    {"claims",6,5,4,{0,1,2,3},15u,{"supplier","branch","claim","line","sku","requested_usd"}},
+    {"responses",10,8,3,{0,1,5},35u,{"supplier","branch","claim","line","sku","event","status","memo","issued_usd","reason"}},
+    {"postings",5,4,3,{0,1,3},11u,{"supplier","branch","memo","posting","posted_usd"}}
 };
 
 static int bad(PyObject *table, Py_ssize_t record, const char *message) {
@@ -52,10 +54,8 @@ static int text_ok(PyObject *v, int optional) {
 /* Exact unsigned ASCII dollars, 1..13 integer digits, optional 1..2 decimals.
  * Single amount fits 10^15 cents; aggregate controls are Python arbitrary ints.
  */
-static int amount_cents(PyObject *v, unsigned long long *result) {
-    Py_ssize_t n=PyUnicode_GET_LENGTH(v);
-    if (!PyUnicode_IS_ASCII(v) || n<1 || n>16) return 0;
-    const Py_UCS1 *p=PyUnicode_1BYTE_DATA(v);
+static int raw_amount_cents(const unsigned char *p, Py_ssize_t n, unsigned long long *result) {
+    if(n<1 || n>16) return 0;
     unsigned long long whole=0,frac=0;
     Py_ssize_t i=0;
     while(i<n && p[i]>='0' && p[i]<='9') {
@@ -76,6 +76,10 @@ static int amount_cents(PyObject *v, unsigned long long *result) {
     return 1;
 }
 
+static int amount_cents(PyObject *v, unsigned long long *result) {
+    return PyUnicode_IS_ASCII(v) && raw_amount_cents(PyUnicode_1BYTE_DATA(v),PyUnicode_GET_LENGTH(v),result);
+}
+
 static PyObject *identity(const Schema *s, PyObject **fields) {
     PyObject *key=PyTuple_New(s->nk);
     if(!key) return NULL;
@@ -83,17 +87,66 @@ static PyObject *identity(const Schema *s, PyObject **fields) {
     return key;
 }
 
-static PyObject *payload(const Schema *s, PyObject **fields, PyObject *money) {
-    PyObject *out=PyList_New(s->n-s->nk+1);
+/* Compact index values keep exact cents unboxed and the seen bit inline.
+ * The variable-size object owns only non-key text references, plus the
+ * amount position for Python's independent control summation. */
+typedef struct {
+    PyObject_VAR_HEAD
+    unsigned long long amount;
+    int money_index, seen;
+    PyObject *texts[1];
+} CompactRow;
+
+static void compact_dealloc(CompactRow *row) {
+    for(Py_ssize_t i=0;i<Py_SIZE(row);i++) Py_XDECREF(row->texts[i]);
+    Py_TYPE(row)->tp_free((PyObject*)row);
+}
+static Py_ssize_t compact_len(PyObject *obj) {return Py_SIZE(obj)+2;}
+static PyObject *compact_item(PyObject *obj, Py_ssize_t i) {
+    CompactRow *row=(CompactRow*)obj;
+    if(i<0 || i>=compact_len(obj)) {
+        PyErr_SetString(PyExc_IndexError,"compact row index"); return NULL;
+    }
+    if(i==row->money_index) return PyLong_FromUnsignedLongLong(row->amount);
+    if(i==Py_SIZE(row)+1) return PyBool_FromLong(row->seen);
+    return Py_NewRef(row->texts[i-(i>row->money_index)]);
+}
+static PyObject *compact_compare(PyObject *a, PyObject *b, int op);
+static PySequenceMethods compact_seq={
+    .sq_length=compact_len, .sq_item=compact_item
+};
+static PyTypeObject CompactType={
+    PyVarObject_HEAD_INIT(NULL,0)
+    .tp_name="rebatecheck._native.CompactRow",
+    .tp_basicsize=offsetof(CompactRow,texts), .tp_itemsize=sizeof(PyObject*),
+    .tp_flags=Py_TPFLAGS_DEFAULT,
+    .tp_dealloc=(destructor)compact_dealloc,
+    .tp_as_sequence=&compact_seq,
+    .tp_richcompare=compact_compare
+};
+static PyObject *compact_compare(PyObject *a, PyObject *b, int op) {
+    if(Py_TYPE(a)!=&CompactType || Py_TYPE(b)!=&CompactType ||
+       (op!=Py_EQ && op!=Py_NE)) Py_RETURN_NOTIMPLEMENTED;
+    CompactRow *x=(CompactRow*)a,*y=(CompactRow*)b;
+    int equal=Py_SIZE(x)==Py_SIZE(y) && x->amount==y->amount &&
+              x->money_index==y->money_index && x->seen==y->seen;
+    for(Py_ssize_t i=0;equal && i<Py_SIZE(x);i++) {
+        equal=PyObject_RichCompareBool(x->texts[i],y->texts[i],Py_EQ);
+        if(equal<0) return NULL;
+    }
+    return PyBool_FromLong(op==Py_EQ?equal:!equal);
+}
+static PyObject *payload(const Schema *s, PyObject **fields, unsigned long long amount) {
+    CompactRow *out=PyObject_NewVar(CompactRow,&CompactType,s->n-s->nk-1);
     if(!out) return NULL;
+    out->amount=amount;out->seen=0;out->money_index=-1;
     int j=0;
     for(int i=0;i<s->n;i++) {
-        int is_key=0;
-        for(int k=0;k<s->nk;k++) if(i==s->keys[k]) is_key=1;
-        if(!is_key) PyList_SET_ITEM(out,j++,Py_NewRef(i==s->money?money:fields[i]));
+        if(s->keymask & (1u<<i)) continue;
+        if(i==s->money) out->money_index=j;
+        else out->texts[j++]=Py_NewRef(fields[i]);
     }
-    PyList_SET_ITEM(out,j,Py_NewRef(Py_False)); // local reference-side seen bit
-    return out;
+    return (PyObject*)out;
 }
 
 /* records(reader, table, width, projection, max_rows, csv_error, compact)
@@ -114,7 +167,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
     PyObject *field_names[10]={NULL};
     PyObject *row=NULL,*key=NULL,*money=NULL,*item=NULL,*source_value=NULL;
     Py_ssize_t width,max_rows,count=0;
-    int compact,kind=-1,indices[10],summarize=0;
+    int compact,kind=-1,indices[10]={0},summarize=0;
     uint64_t total_lo=0,total_hi=0;
     if(!PyArg_ParseTuple(args,"OUnOnOp|OOOp",&source,&table,&width,&projection,&max_rows,&csv_error,&compact,&prior,&findings,&known,&summarize)) return NULL;
     int streaming=prior!=Py_None;
@@ -147,8 +200,9 @@ static PyObject *records(PyObject *self, PyObject *args) {
     TokenReader *token=Py_TYPE(source)==&TokenType?(TokenReader*)source:NULL;
     if(token) {
         token->projected=1;token->width=(int)width;token->money_col=indices[s->money];
+        token->compact=compact;token->field_count=s->n;
         memset(token->project,0,sizeof(token->project));
-        for(int i=0;i<s->n;i++) token->project[indices[i]]=1;
+        for(int i=0;i<s->n;i++) {token->project[indices[i]]=1;token->out_index[indices[i]]=i;}
     }
     iterator=PyObject_GetIter(source);
     out=streaming?PySet_New(NULL):(compact?PyDict_New():PyList_New(0));
@@ -175,12 +229,18 @@ static PyObject *records(PyObject *self, PyObject *args) {
         Py_ssize_t size=PyList_GET_SIZE(row);
         if(!size) {Py_CLEAR(row);continue;}
         if(count>=max_rows) {bad(table,count+1,"More than 25,000 records");goto fail;}
-        if(size!=width) {bad(table,count+1,"Column count differs from header");goto fail;}
+        int projected=compact && token && token->has_valid;
+        if(size!=(projected?s->n:width)) {bad(table,count+1,"Column count differs from header");goto fail;}
         PyObject *fields[10]={NULL};
         unsigned long long amount=0;
         for(int i=0;i<s->n;i++) {
-            PyObject *v=PyList_GET_ITEM(row,indices[i]);
+            PyObject *v=PyList_GET_ITEM(row,projected?i:indices[i]);
             fields[i]=v;
+            if(i==s->money && projected) {
+                if(!token->money_valid) {bad(table,count+1,"Expected unsigned USD with up to two decimals");goto fail;}
+                amount=token->money_amount;
+                continue;
+            }
             if(!PyUnicode_CheckExact(v)) {PyErr_SetString(PyExc_TypeError,"Native CSV field requires text");goto fail;}
             if(i==s->money) {
                 if(!amount_cents(v,&amount)) {bad(table,count+1,"Expected unsigned USD with up to two decimals");goto fail;}
@@ -237,27 +297,18 @@ static PyObject *records(PyObject *self, PyObject *args) {
                 if(PySet_GET_SIZE(out)!=size+1) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
                 if(emit(findings,table,added,key)<0) goto fail;
             } else {
-                if(!PyList_CheckExact(old) || PyList_GET_SIZE(old)!=s->n-s->nk+1) {
+                if(Py_TYPE(old)!=&CompactType || Py_SIZE(old)!=s->n-s->nk-1) {
                     PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
                 }
-                int marker=s->n-s->nk;
-                if(PyList_GET_ITEM(old,marker)!=Py_False) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
-                if(PyList_SetItem(old,marker,Py_NewRef(Py_True))<0) goto fail;
-                int j=0, same=1;
-                for(int i=0;i<s->n;i++) {
-                    int is_key=0;
-                    for(int k=0;k<s->nk;k++) if(i==s->keys[k]) is_key=1;
-                    if(is_key) continue;
-                    PyObject *previous=PyList_GET_ITEM(old,j++);
-                    if(i==s->money) {
-                        unsigned long long v=PyLong_AsUnsignedLongLong(previous);
-                        if(PyErr_Occurred()) goto fail;
-                        if(v!=amount) {same=0;break;}
-                    } else {
-                        int eq=PyObject_RichCompareBool(previous,fields[i],Py_EQ);
-                        if(eq<0) goto fail;
-                        if(!eq) {same=0;break;}
-                    }
+                CompactRow *previous=(CompactRow*)old;
+                if(previous->seen) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
+                previous->seen=1;
+                int j=0, same=previous->amount==amount;
+                for(int i=0;same && i<s->n;i++) {
+                    if((s->keymask & (1u<<i)) || i==s->money) continue;
+                    int eq=PyObject_RichCompareBool(previous->texts[j++],fields[i],Py_EQ);
+                    if(eq<0) goto fail;
+                    same=eq;
                 }
                 if(!same && emit(findings,table,modified,key)<0) goto fail;
             }
@@ -267,15 +318,15 @@ static PyObject *records(PyObject *self, PyObject *args) {
             }
             count++;Py_CLEAR(row);Py_CLEAR(key);continue;
         }
-        money=PyLong_FromUnsignedLongLong(amount);
-        if(!money) goto fail;
         if(compact) {
-            item=payload(s,fields,money);
+            item=payload(s,fields,amount);
             if(!item) goto fail;
             PyObject *entry=PyDict_SetDefault(out,key,item);
             if(!entry) goto fail;
             if(entry!=item) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
         } else {
+            money=PyLong_FromUnsignedLongLong(amount);
+            if(!money) goto fail;
             if(PySet_Add(ids,key)<0) goto fail;
             if(PySet_GET_SIZE(ids)!=count+1) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
             item=PyDict_Copy(template);
@@ -308,11 +359,10 @@ static PyObject *records(PyObject *self, PyObject *args) {
     if(streaming) {
         Py_ssize_t pos=0;PyObject *k,*value;
         while(PyDict_Next(prior,&pos,&k,&value)) {
-            int marker=s->n-s->nk;
-            if(!PyList_CheckExact(value) || PyList_GET_SIZE(value)!=marker+1) {
+            if(Py_TYPE(value)!=&CompactType || Py_SIZE(value)!=s->n-s->nk-1) {
                 PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
             }
-            if(PyList_GET_ITEM(value,marker)==Py_False && emit(findings,table,removed,k)<0) goto fail;
+            if(!((CompactRow*)value)->seen && emit(findings,table,removed,k)<0) goto fail;
         }
         Py_CLEAR(out);
         out=summarize?Py_BuildValue("(nKK)",count,(unsigned long long)total_hi,(unsigned long long)total_lo):PyLong_FromSsize_t(count);
@@ -444,4 +494,4 @@ static PyMethodDef methods[]={
     {NULL,NULL,0,NULL}
 };
 static struct PyModuleDef module={PyModuleDef_HEAD_INIT,"_native","Optional strict RebateCheck accelerator",-1,methods};
-PyMODINIT_FUNC PyInit__native(void) {if(PyType_Ready(&TokenType)<0) return NULL; return PyModule_Create(&module);}
+PyMODINIT_FUNC PyInit__native(void) {if(PyType_Ready(&TokenType)<0 || PyType_Ready(&CompactType)<0) return NULL; return PyModule_Create(&module);}
