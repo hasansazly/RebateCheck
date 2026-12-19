@@ -272,3 +272,11 @@ Next: cross-platform install and demo QA, including Windows; then independent lo
 Added an isolated source-distribution wheel check and a Windows CPython 3.12 CI entry. The same installed package check is configured on Linux and macOS 3.12. The older install test now resolves the virtual environment's executable paths on both POSIX and Windows. The POSIX launcher syntax check still runs on POSIX systems.
 
 Local Linux/CPython 3.12.16: both isolated wheels loaded the intended backend and produced identical CLI reports (three findings, exit 1); bundled web demos passed on each. The new check caught a native wheel silently falling back to pure Python on this host before the build was pointed at the available compiler. Hosted Windows and macOS results remain pending. See [release readiness](RELEASE_READINESS.md) for the evidence and publication gates.
+
+### Cross-platform QA confirmed; private pilot rehearsal added
+
+[Hosted run 50461021661](https://github.com/hasansazly/RebateCheck/actions/runs/50461021661) passed all eight jobs at commit `f3db709c4e6091fe77de6cd440727c859981fbe5`. Linux and macOS passed source verification with both backends on CPython 3.11, 3.12 and 3.13; Windows passed both on 3.12. The source-distribution wheel and installed demo checks passed on 3.12 on all three operating systems. The browser job passed. The first Windows run found a repository path separator assumption in a privacy test; the fix kept the same allowlist and used repository-style relative paths.
+
+Added the [private-export pilot checklist](PRIVATE_EXPORT_PILOT.md) and a CI-ready fictional rehearsal for success, wrong source evidence, a one-cent difference, and a failed independent control. No real vendor exports were supplied or used. Real-file validation remains unverified and does not block documentation and release packaging.
+
+The four-case rehearsal and all 184 existing checks passed on both native and compiler-free Linux builds. The next checkpoint prepares GitHub-ready packaging, a demo walkthrough and release notes without claiming unverified vendor coverage.

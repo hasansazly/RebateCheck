@@ -24,8 +24,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -U pip "setuptools>=77" wheel
       - run: python tools/verify.py
+      - run: python tools/private_validation_smoke.py
       - run: python tools/build_native.py
       - run: python tools/verify.py
+      - run: python tools/private_validation_smoke.py
       - if: matrix.python == '3.12'
         run: python -m pip install build
       - if: matrix.python == '3.12'
