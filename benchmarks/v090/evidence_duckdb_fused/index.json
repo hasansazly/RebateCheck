@@ -1,0 +1,226 @@
+{
+  "hashes": {
+    "candidate.json": "59925bc8f881de81b027cbb686e68b911023c7102215ba725112fb7279ff9fa8",
+    "draw.json": "58961f289993e4a672750984a309582ee020d19e112b8682469da8d893da51f8",
+    "checks.json": "c5653a7aa752c459f480757f72ca1e7765fdbbc0c5040b3d6cb5e3abbc5e6f1a",
+    "tiny.json": "90b4fd8ad76d9aa026c2dba1e700d16cdca15d83a2f8f30e2997fd8df5d76355",
+    "medium.json": "d8f90b7baff960e5654d7b71a5f6b1cd9f56ec343bd3c190a6069e7ba5ce4b1d",
+    "dense.json": "c657452fc121c040d5bfea7ded92722b9e966a0fd0570a6d92fdd68b9c1e52e9",
+    "needle.json": "dd165e4fbb3d3ba793186e3ca9c6239aa339248cb22b6a67f046eb6deaedc861",
+    "mixed.json": "fd6142b0208241cb971ab551783e4a02271d24e07e0e7cc838101654e62f46de",
+    "wide.json": "7bf701b668d9a33924caabdfc67e39a097244f5863752953090398e220708f13",
+    "report_storm.json": "c0204f2659a91dca7ff67e4e5a3f969bcfa7d101af5e86f8549e65a2a293eddd"
+  },
+  "results": {
+    "tiny": {
+      "RebateCheck": {
+        "ns": 201247,
+        "base": 12768,
+        "peak": 12808,
+        "increase": 40
+      },
+      "Polars": {
+        "ns": 5770910,
+        "base": 43064,
+        "peak": 65232,
+        "increase": 22164,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 7786623,
+        "base": 67296,
+        "peak": 74932,
+        "increase": 7636,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    },
+    "medium": {
+      "RebateCheck": {
+        "ns": 7285113,
+        "base": 13792,
+        "peak": 16952,
+        "increase": 3160
+      },
+      "Polars": {
+        "ns": 14583505,
+        "base": 44176,
+        "peak": 71148,
+        "increase": 26980,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 18891769,
+        "base": 68304,
+        "peak": 79056,
+        "increase": 10752,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    },
+    "dense": {
+      "RebateCheck": {
+        "ns": 43605147,
+        "base": 19676,
+        "peak": 33828,
+        "increase": 14152
+      },
+      "Polars": {
+        "ns": 61611965,
+        "base": 49960,
+        "peak": 97668,
+        "increase": 47708,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 72557331,
+        "base": 74200,
+        "peak": 97756,
+        "increase": 23556,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    },
+    "needle": {
+      "RebateCheck": {
+        "ns": 41621115,
+        "base": 20524,
+        "peak": 35044,
+        "increase": 14520
+      },
+      "Polars": {
+        "ns": 55772830,
+        "base": 50808,
+        "peak": 93940,
+        "increase": 43132,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 72091561,
+        "base": 75052,
+        "peak": 94400,
+        "increase": 19348,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    },
+    "mixed": {
+      "RebateCheck": {
+        "ns": 44455614,
+        "base": 20920,
+        "peak": 37488,
+        "increase": 16568
+      },
+      "Polars": {
+        "ns": 59383600,
+        "base": 51200,
+        "peak": 95776,
+        "increase": 44580,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 68312908,
+        "base": 75444,
+        "peak": 96672,
+        "increase": 21236,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    },
+    "wide": {
+      "RebateCheck": {
+        "ns": 69397499,
+        "base": 33812,
+        "peak": 61640,
+        "increase": 27828
+      },
+      "Polars": {
+        "ns": 65235910,
+        "base": 64100,
+        "peak": 108548,
+        "increase": 44452,
+        "time": "unclear",
+        "wins": 2,
+        "losses": 13,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 79923424,
+        "base": 88332,
+        "peak": 119828,
+        "increase": 31496,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    },
+    "report_storm": {
+      "RebateCheck": {
+        "ns": 37074424,
+        "base": 18448,
+        "peak": 31796,
+        "increase": 13348
+      },
+      "Polars": {
+        "ns": 58383960,
+        "base": 48720,
+        "peak": 95792,
+        "increase": 47072,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      },
+      "DuckDB": {
+        "ns": 68743855,
+        "base": 72976,
+        "peak": 95608,
+        "increase": 22632,
+        "time": "win",
+        "wins": 15,
+        "losses": 0,
+        "ties": 0,
+        "memory": "win"
+      }
+    }
+  }
+}

@@ -168,3 +168,7 @@ A [second independently seeded development panel](evidence/duckdb-fused-response
 Linux native and compiler-free builds each passed 34 focused and 184 cumulative checks. Source distribution, native and portable wheels, isolated installs, CLI and web demos passed. The candidate source is recorded on the development branch only, not published or merged.
 
 This qualifies for the next engineering milestone only: freeze before drawing. Follow [the holdout preparation](DUCKDB_HOLDOUT.md), including a fresh evidence directory and the immutable RC RSS comparison. Do not tune on the independent draw. No holdout seed exists yet and prior sealed studies and the release remain untouched.
+
+## Independent DuckDB qualification
+
+[Sealed results](DUCKDB_RESULTS.md): 7/7 clear speed wins against DuckDB, including 5/5 large. Exact outputs agreed across all 127 pairs; RC total-peak memory gate passed. The release remains unchanged.
