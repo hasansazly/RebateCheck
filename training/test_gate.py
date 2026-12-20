@@ -271,6 +271,33 @@ class Gates(unittest.TestCase):
                 self.assertEqual(result.returncode,expected,result.stderr)
         self.run_pilot()
 
+    def test_28_wide_mapped_projection_keeps_strict_grammar(self):
+        headings = [f"vendor_{name}" for name in HEAD["claims"]]
+        headings += [f"extra_{i:02}" for i in range(74)]
+        mapping = {t: {name: name for name in cols} for t, cols in HEAD.items()}
+        mapping["claims"] = dict(zip(HEAD["claims"], headings, strict=False))
+        wanted = {("claims", "modified", "A", "N", f"{i:04}", "01")
+                  for i in range(30)}
+        raw = files()
+        a = {**raw, "claims": encode("claims", [
+            claim(c=f"{i:04}", amount="10.00") + ["ignored\0suffix"] + ["x" * 60] * 73
+            for i in range(256)], headings=headings)}
+        b = {**raw, "claims": encode("claims", [
+            claim(c=f"{i:04}", amount="10.01" if i < 30 else "10.00")
+            + ['ignored, "new"\nline'] + ["y" * 60] * 73
+            for i in reversed(range(256))], headings=headings, recode=True)}
+        ca = {"claims": {"rows": 256, "usd": "2560.00"},
+              "responses": {"rows": 0, "usd": "0.00"},
+              "postings": {"rows": 0, "usd": "0.00"}}
+        cb = {**ca, "claims": {"rows": 256, "usd": "2560.30"}}
+        self.assertEqual(changes.changed_csv_keys(
+            a, mapping, b, mapping, reference_controls=ca, controls=cb), wanted)
+        # After the reversed header, the first column is ignored. Its
+        # malformed quote must still fail; projected amounts cannot save it.
+        malformed = {**b, "claims": b["claims"] + b'"unclosed'}
+        with self.assertRaisesRegex(ValueError, r"claims\.csv record 257.*unexpected end"):
+            changes.changed_csv_keys(a, mapping, malformed, mapping)
+
     def test_reuse_keeps_current_controls_and_error_order(self):
         a=files([claim()], [response("E","10.00")],[["A","N","M-7","P","10.00"]])
         b={t:bytes(bytearray(raw)) for t,raw in a.items()}
