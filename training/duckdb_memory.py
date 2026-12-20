@@ -27,12 +27,13 @@ def main():
     p.add_argument("baseline", type=Path)
     p.add_argument("--seed", required=True)
     p.add_argument("--unique-scopes", action="store_true", help="One synthetic high-cardinality stress case")
+    p.add_argument("--comparison-name", choices=("RC", "parent"), default="RC")
     args = p.parse_args()
     flags = ("POLARS_MAX_THREADS", "OPENBLAS_NUM_THREADS", "PYTHONHASHSEED")
     study.check(tuple(os.getenv(k) for k in flags) == ("1", "1", "0"), "Set benchmark flags")
     current = Path(__file__).resolve().parents[1]
     methods = {"training": (current, "RebateCheck"),
-               "RC": (args.baseline.resolve(), "RebateCheck"),
+               args.comparison_name: (args.baseline.resolve(), "RebateCheck"),
                "DuckDB": (current, "DuckDB")}
     order = tuple(methods)
     profiles = ("unique_scopes",) if args.unique_scopes else study.PROFILES

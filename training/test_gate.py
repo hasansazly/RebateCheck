@@ -271,6 +271,20 @@ class Gates(unittest.TestCase):
                 self.assertEqual(result.returncode,expected,result.stderr)
         self.run_pilot()
 
+    def test_reference_growth_and_reuse_keep_aggregate_cents_exact(self):
+        # Exactly represent a total wider than uint64. Reusing current input
+        # must not reuse its separate controls or fold the exact high limb.
+        rows = [claim(c=f"{i:05d}", amount="9999999999999.99", sku="SKU")
+                for i in range(19205)]
+        a = files(rows)
+        ca = controls(a)
+        self.assertGreater(int(ca["claims"]["usd"].replace(".", "")), 2**64)
+        self.assertEqual(findings(a, a, reference_controls=ca, controls=ca), set())
+        wrong = {**ca, "claims": {**ca["claims"], "usd": ca["claims"]["usd"][:-1] + "0"}}
+        self.assertNotEqual(wrong, ca)
+        with self.assertRaisesRegex(ValueError, "amount control"):
+            findings(a, a, reference_controls=ca, controls=wrong)
+
     def test_payload_text_exact_across_ascii_unicode_and_csv_escaping(self):
         before_claims = [claim(c="01", sku="a,b"),
                          claim(c="02", sku='a"b'),

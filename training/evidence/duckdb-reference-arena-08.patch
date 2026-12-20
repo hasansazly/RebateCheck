@@ -1,0 +1,306 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 5664413..10d6aee 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -108,7 +108,7 @@ static PyObject *scope_bucket(PyObject *index, PyObject *supplier, PyObject *bra
+         if(*overflow) {
+             bucket=*overflow;
+         } else if(create) {
+-            int full=PyDict_Size(index)>=SCOPE_LIMIT;
++            int full=PyDict_Size(index)>=SCOPE_LIMIT+1;
+             PyObject *fresh=PyDict_New();
+             if(fresh) {
+                 bucket=PyDict_SetDefault(index,full?Py_None:pair,fresh);
+@@ -141,66 +141,94 @@ static PyObject *scoped_identity(const Schema *s, PyObject *scope, PyObject *loc
+     return NULL;
+ }
+ 
+-/* Compact index values keep exact cents unboxed and the seen bit inline.
+- * The variable-size object owns only non-key text references, plus the
+- * amount position for Python's independent control summation. */
++/* Owned contiguous reference payloads; scope maps store exact row ordinals.
++ * Grow geometrically but never above the validated per-file row limit. */
++#define ARENA_CAPSULE "rebatecheck.reference_arena"
+ typedef struct {
+-    PyObject_VAR_HEAD
+-    unsigned long long amount;
+-    int money_index, seen;
+-    PyObject *texts[1];
+-} CompactRow;
++    uint64_t amount;
++    int seen;
++} ArenaRow;
++typedef struct {
++    char *data;
++    Py_ssize_t count, capacity, limit;
++    size_t stride;
++    int texts;
++    uint64_t lo, hi;
++} RefArena;
+ 
+-static void compact_dealloc(CompactRow *row) {
+-    for(Py_ssize_t i=0;i<Py_SIZE(row);i++) Py_XDECREF(row->texts[i]);
+-    Py_TYPE(row)->tp_free((PyObject*)row);
++static ArenaRow *arena_row(RefArena *a, Py_ssize_t i) {
++    return (ArenaRow *)(a->data+(size_t)i*a->stride);
++}
++static PyObject **arena_texts(ArenaRow *row) {
++    return (PyObject **)(row+1);
+ }
+-static Py_ssize_t compact_len(PyObject *obj) {return Py_SIZE(obj)+2;}
+-static PyObject *compact_item(PyObject *obj, Py_ssize_t i) {
+-    CompactRow *row=(CompactRow*)obj;
+-    if(i<0 || i>=compact_len(obj)) {
+-        PyErr_SetString(PyExc_IndexError,"compact row index"); return NULL;
++static void arena_free(RefArena *arena) {
++    for(Py_ssize_t i=0;i<arena->count;i++) {
++        PyObject **texts=arena_texts(arena_row(arena,i));
++        for(int j=0;j<arena->texts;j++) Py_DECREF(texts[j]);
+     }
+-    if(i==row->money_index) return PyLong_FromUnsignedLongLong(row->amount);
+-    if(i==Py_SIZE(row)+1) return PyBool_FromLong(row->seen);
+-    return Py_NewRef(row->texts[i-(i>row->money_index)]);
++    PyMem_Free(arena->data);
++    PyMem_Free(arena);
+ }
+-static PyObject *compact_compare(PyObject *a, PyObject *b, int op);
+-static PySequenceMethods compact_seq={
+-    .sq_length=compact_len, .sq_item=compact_item
+-};
+-static PyTypeObject CompactType={
+-    PyVarObject_HEAD_INIT(NULL,0)
+-    .tp_name="rebatecheck._native.CompactRow",
+-    .tp_basicsize=offsetof(CompactRow,texts), .tp_itemsize=sizeof(PyObject*),
+-    .tp_flags=Py_TPFLAGS_DEFAULT,
+-    .tp_dealloc=(destructor)compact_dealloc,
+-    .tp_as_sequence=&compact_seq,
+-    .tp_richcompare=compact_compare
+-};
+-static PyObject *compact_compare(PyObject *a, PyObject *b, int op) {
+-    if(Py_TYPE(a)!=&CompactType || Py_TYPE(b)!=&CompactType ||
+-       (op!=Py_EQ && op!=Py_NE)) Py_RETURN_NOTIMPLEMENTED;
+-    CompactRow *x=(CompactRow*)a,*y=(CompactRow*)b;
+-    int equal=Py_SIZE(x)==Py_SIZE(y) && x->amount==y->amount &&
+-              x->money_index==y->money_index && x->seen==y->seen;
+-    for(Py_ssize_t i=0;equal && i<Py_SIZE(x);i++) {
+-        equal=PyObject_RichCompareBool(x->texts[i],y->texts[i],Py_EQ);
+-        if(equal<0) return NULL;
++static void arena_release(PyObject *cap) {
++    RefArena *arena=PyCapsule_GetPointer(cap,ARENA_CAPSULE);
++    if(arena) arena_free(arena);
++}
++static RefArena *arena_from(PyObject *index) {
++    if(PyDict_CheckExact(index)) {
++        PyObject *cap=PyDict_GetItemWithError(index,Py_False);
++        if(cap) return PyCapsule_GetPointer(cap,ARENA_CAPSULE);
++        if(PyErr_Occurred()) return NULL;
+     }
+-    return PyBool_FromLong(op==Py_EQ?equal:!equal);
++    PyErr_SetString(PyExc_ValueError,"Invalid compact reference index");
++    return NULL;
+ }
+-static PyObject *payload(const Schema *s, PyObject **fields, unsigned long long amount) {
+-    CompactRow *out=PyObject_NewVar(CompactRow,&CompactType,s->n-s->nk-1);
+-    if(!out) return NULL;
+-    out->amount=amount;out->seen=0;out->money_index=-1;
+-    int j=0;
+-    for(int i=0;i<s->n;i++) {
+-        if(s->keymask & (1u<<i)) continue;
+-        if(i==s->money) out->money_index=j;
+-        else out->texts[j++]=Py_NewRef(fields[i]);
++static RefArena *arena_create(PyObject *index, const Schema *s, Py_ssize_t limit) {
++    RefArena *arena=PyMem_Calloc(1,sizeof(*arena));
++    if(!arena) {PyErr_NoMemory();return NULL;}
++    arena->limit=limit;arena->texts=s->n-s->nk-1;
++    arena->stride=sizeof(ArenaRow)+(size_t)arena->texts*sizeof(PyObject *);
++    PyObject *cap=PyCapsule_New(arena,ARENA_CAPSULE,arena_release);
++    if(!cap) {arena_free(arena);return NULL;}
++    int result=PyDict_SetItem(index,Py_False,cap);
++    Py_DECREF(cap);
++    return result<0?NULL:arena;
++}
++static ArenaRow *arena_at(RefArena *arena, PyObject *ordinal) {
++    if(PyLong_CheckExact(ordinal)) {
++        Py_ssize_t row=PyLong_AsSsize_t(ordinal);
++        if(!PyErr_Occurred() && row>=0 && row<arena->count) return arena_row(arena,row);
++        if(PyErr_Occurred()) return NULL;
+     }
+-    return (PyObject*)out;
++    PyErr_SetString(PyExc_ValueError,"Invalid prior row ordinal");
++    return NULL;
++}
++static int arena_append(RefArena *arena, const Schema *s, PyObject **fields, uint64_t amount) {
++    if(arena->count==arena->capacity) {
++        Py_ssize_t new_cap=arena->capacity?arena->capacity*2:32;
++        if(new_cap>arena->limit) new_cap=arena->limit;
++        if(new_cap<=arena->count) {
++            PyErr_SetString(PyExc_ValueError,"Invalid compact row count");return -1;
++        }
++        char *data=PyMem_Realloc(arena->data,(size_t)new_cap*arena->stride);
++        if(!data) {PyErr_NoMemory();return -1;}
++        arena->data=data;arena->capacity=new_cap;
++    }
++    ArenaRow *row=arena_row(arena,arena->count);
++    row->amount=amount;row->seen=0;
++    PyObject **texts=arena_texts(row);
++    int j=0;
++    for(int i=0;i<s->n;i++)
++        if(!(s->keymask & (1u<<i)) && i!=s->money) texts[j++]=Py_NewRef(fields[i]);
++    arena->count++;
++    arena->lo+=amount;
++    if(arena->lo<amount) arena->hi++;
++    return 0;
++}
++static PyObject *index_summary(PyObject *self, PyObject *index) {
++    RefArena *arena=arena_from(index);
++    if(!arena) return NULL;
++    return Py_BuildValue("(nKK)",arena->count,(unsigned long long)arena->hi,(unsigned long long)arena->lo);
+ }
+ 
+ /* records(reader, table, width, projection, max_rows, csv_error, compact)
+@@ -222,6 +250,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+     PyObject *row=NULL,*key=NULL,*local=NULL,*money=NULL,*item=NULL,*source_value=NULL;
+     ScopeEntry scope_cache[SCOPE_CACHE]={{NULL,NULL}};
+     PyObject *overflow=NULL;
++    RefArena *arena=NULL;
+     Py_ssize_t width,max_rows,count=0;
+     int compact,kind=-1,indices[10]={0},summarize=0;
+     uint64_t total_lo=0,total_hi=0;
+@@ -267,6 +296,13 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         if(!added || !modified || !removed) goto fail;
+     }
+     if(!iterator || !out) goto fail;
++    if(compact) {
++        arena=streaming?arena_from(prior):arena_create(out,s,max_rows);
++        if(!arena) goto fail;
++        if(arena->texts!=s->n-s->nk-1) {
++            PyErr_SetString(PyExc_ValueError,"Invalid reference payload schema");goto fail;
++        }
++    }
+     if(streaming) {
+         overflow=PyDict_GetItemWithError(prior,Py_None);
+         if(!overflow && PyErr_Occurred()) goto fail;
+@@ -373,16 +409,14 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 if(PySet_GET_SIZE(out)!=size+1) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
+                 if(emit(findings,table,added,key)<0) goto fail;
+             } else {
+-                if(Py_TYPE(old)!=&CompactType || Py_SIZE(old)!=s->n-s->nk-1) {
+-                    PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
+-                }
+-                CompactRow *previous=(CompactRow*)old;
++                ArenaRow *previous=arena_at(arena,old);
++                if(!previous) goto fail;
+                 if(previous->seen) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
+                 previous->seen=1;
+                 int j=0, same=previous->amount==amount;
+                 for(int i=0;same && i<s->n;i++) {
+                     if((s->keymask & (1u<<i)) || i==s->money) continue;
+-                    int eq=PyObject_RichCompareBool(previous->texts[j++],fields[i],Py_EQ);
++                    int eq=PyObject_RichCompareBool(arena_texts(previous)[j++],fields[i],Py_EQ);
+                     if(eq<0) goto fail;
+                     same=eq;
+                 }
+@@ -398,11 +432,13 @@ static PyObject *records(PyObject *self, PyObject *args) {
+             count++;Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(local);continue;
+         }
+         if(compact) {
+-            item=payload(s,fields,amount);
++            item=PyLong_FromSsize_t(arena->count);
+             if(!item) goto fail;
+             PyObject *entry=PyDict_SetDefault(bucket,local,item);
+             if(!entry) goto fail;
++            // Each existing ordinal is strictly less than this candidate's.
+             if(entry!=item) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
++            if(arena_append(arena,s,fields,amount)<0) goto fail;
+         } else {
+             money=PyLong_FromUnsignedLongLong(amount);
+             if(!money) goto fail;
+@@ -438,16 +474,16 @@ static PyObject *records(PyObject *self, PyObject *args) {
+     if(streaming) {
+         Py_ssize_t pos=0;PyObject *scope,*bucket;
+         while(PyDict_Next(prior,&pos,&scope,&bucket)) {
++            if(scope==Py_False) continue;
+             if((scope!=Py_None && (!PyTuple_CheckExact(scope) || PyTuple_GET_SIZE(scope)!=2))
+                || !PyDict_CheckExact(bucket)) {
+                 PyErr_SetString(PyExc_ValueError,"Invalid scoped index");goto fail;
+             }
+             Py_ssize_t member=0;PyObject *k,*value;
+             while(PyDict_Next(bucket,&member,&k,&value)) {
+-                if(Py_TYPE(value)!=&CompactType || Py_SIZE(value)!=s->n-s->nk-1) {
+-                    PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
+-                }
+-                if(!((CompactRow*)value)->seen) {
++                ArenaRow *previous=arena_at(arena,value);
++                if(!previous) goto fail;
++                if(!previous->seen) {
+                     key=scope==Py_None?Py_NewRef(k):scoped_identity(s,scope,k);
+                     if(!key || emit(findings,table,removed,key)<0) goto fail;
+                     Py_CLEAR(key);
+@@ -582,9 +618,10 @@ cleanup:
+ static PyMethodDef methods[]={
+     {"tokenize",tokenize,METH_VARARGS,"Bounded streaming CSV tokenizer"},
+     {"records",records,METH_VARARGS,"Validate CSV rows into evidence or compact key maps"},
++    {"index_summary",index_summary,METH_O,"Exact native reference row and cent counts"},
+     {"indexed_diff",indexed_diff,METH_VARARGS,"Compare validated key maps"},
+     {"table_differences",table_differences,METH_VARARGS,"Match rows while preserving complete evidence"},
+     {NULL,NULL,0,NULL}
+ };
+ static struct PyModuleDef module={PyModuleDef_HEAD_INIT,"_native","Optional strict RebateCheck accelerator",-1,methods};
+-PyMODINIT_FUNC PyInit__native(void) {if(PyType_Ready(&TokenType)<0 || PyType_Ready(&CompactType)<0) return NULL; return PyModule_Create(&module);}
++PyMODINIT_FUNC PyInit__native(void) {if(PyType_Ready(&TokenType)<0) return NULL; return PyModule_Create(&module);}
+diff --git a/rebatecheck/inputs.py b/rebatecheck/inputs.py
+index dd6f38e..dfdec56 100644
+--- a/rebatecheck/inputs.py
++++ b/rebatecheck/inputs.py
+@@ -225,18 +225,12 @@ def check_controls(tables, controls, *, compact=False, summarized=False):
+                 or not isinstance(spec["usd"], str)
+                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,17})[.][0-9]{2}", spec["usd"])):
+             raise ValueError(f"{name}.csv controls require integer rows and exact USD such as 123.45")
+-        count = rows[0] if summarized else (sum(map(len, rows.values())) if compact else len(rows))
++        summary = rows if summarized else _native.index_summary(rows) if compact else None
++        count = summary[0] if summary is not None else len(rows)
+         if spec["rows"] != count:
+             raise ValueError(f"{name}.csv row control expected {spec['rows']}, read {count}")
+-        if summarized:
+-            total = (rows[1]<<64)+rows[2]
+-        elif compact:
+-            # Compact payload is canonical non-identity fields, money included.
+-            payload = [field for field in FIELDS[name] if field not in ID_FIELDS[name]]
+-            amount_index = payload.index(MONEY_FIELD[name])
+-            total = sum(row[amount_index] for group in rows.values() for row in group.values())
+-        else:
+-            total = sum(row["amount"] for row in rows)
++        total = ((summary[1]<<64)+summary[2] if summary is not None
++                 else sum(row["amount"] for row in rows))
+         if int(spec["usd"].replace(".", "")) != total:
+             raise ValueError(f"{name}.csv amount control expected {spec['usd']}, "
+                              f"read {total // 100}.{total % 100:02d}")
+@@ -274,13 +268,8 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
+             # mapping. Never reuse a reference *control*: check the current
+             # controls in their original order using the validated amounts.
+             index = prior.pop(table)
+-            count = sum(map(len, index.values()))
+-            if summarized:
+-                i = AMOUNT_INDEX[table]
+-                total = sum(row[i] for group in index.values() for row in group.values())
+-                tables[table] = (count, total >> 64, total & ((1 << 64)-1))
+-            else:
+-                tables[table] = count
++            summary = _native.index_summary(index)
++            tables[table] = summary if summarized else summary[0]
+             hashes[table + ".csv"] = reuse[table]
+             selected[table] = {name: name for name in FIELDS[table]}
+             del index
+@@ -328,6 +317,11 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
+                 rows.append(row)
+         except (ValueError, csv.Error) as exc:
+             raise ValueError(f"{table}.csv record {len(rows)+1} — {exc}") from exc
+-    if "claims" in tables and not (tables["claims"][0] if summarized else tables["claims"]):
++    claim_rows = tables.get("claims")
++    if compact and prior is None and claim_rows is not None:
++        claim_rows = _native.index_summary(claim_rows)[0]
++    elif summarized and claim_rows is not None:
++        claim_rows = claim_rows[0]
++    if "claims" in tables and not claim_rows:
+         raise ValueError("A batch must include at least one claim")
+     return Batch(tables, hashes, selected, check_controls(tables, controls, compact=compact, summarized=summarized))
