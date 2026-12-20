@@ -15,3 +15,11 @@ Use CPython 3.12/Linux and build the optional extension separately in the baseli
 Next: measure 25 (cold startup), 27 (dense full reports) and 28 (wide mapped exports). Measure full evidence separately for 29. Select a candidate on development fixtures, then run one fresh locked holdout for 30. Preserve the balanced-ledger, scoped identity and invalid-input gates.
 
 The experimental candidate passed all 24 training checks and all 184 cumulative checks independently on the native and compiler-free Linux builds.
+
+## DuckDB target and first direct measurement
+
+Target: at least **4 of 7** clear speed wins, including **2 of 5 large profiles**, on a fresh held-out study. A clear win requires 12/15 paired wins and a median at least 10% lower. Keep the Decimal oracle, both backends, strict validation, file evidence, and fair unchanged pinned single-thread DuckDB adapter. Report incremental and total peak RSS separately, and do not accept a material peak-memory regression versus the RC. Do not move thresholds or tune on a holdout.
+
+[First direct development run](evidence/duckdb-gap-01.jsonl), DuckDB 2.0.1, CPython 3.12, Linux: all timings used equivalent raw six-input changed-key work; candidate, RC, DuckDB and compiler-free path agreed with the independent Decimal oracle before timing. The training branch won tiny and medium and lost all five large cases (0/15 paired wins on each large case). Median milliseconds, training versus DuckDB: tiny 0.21 vs 7.85; medium 12.96 vs 19.80; dense 123.91 vs 76.75; needle 99.60 vs 64.89; mixed 120.35 vs 70.38; wide 133.52 vs 81.78; report storm 97.52 vs 71.48. This panel uses development data only, includes no memory comparison, and is not the blind study.
+
+At these DuckDB medians, report storm and needle require another 34% and 41% reduction respectively to meet the 10% median margin. Profile their reference-index build and current comparison separately before choosing where to optimize. This scan is not full evidence generation. Run the reproducible development panel with pinned dependencies and flags using `python3 -m training.duckdb_dev BASELINE_DIR`.
