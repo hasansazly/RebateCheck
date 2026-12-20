@@ -1,0 +1,60 @@
+case needle 0
+phase claims 391 75367 11451 189965
+phase responses 391 145052 16486 267404
+phase postings 391 67809 10986 159674
+case needle 1
+phase claims 391 73943 11474 149898
+phase responses 391 145997 16321 199602
+phase postings 391 68102 10800 171589
+case needle 2
+phase claims 391 98341 11636 351045
+phase responses 391 269887 16469 221809
+phase postings 391 83413 11260 171322
+case needle 3
+phase claims 391 73776 11212 120587
+phase responses 391 120456 15845 214775
+phase postings 391 66484 11051 160231
+case needle 4
+phase claims 391 73495 11147 177997
+phase responses 391 120999 16029 214759
+phase postings 391 67919 10941 154389
+case report_storm 0
+phase claims 361 67152 10414 157522
+phase responses 383 137774 18726 254410
+phase postings 218 45665 6078 96624
+case report_storm 1
+phase claims 361 70820 10279 158197
+phase responses 383 137484 36352 292845
+phase postings 218 61393 6080 94748
+case report_storm 2
+phase claims 361 72339 10597 174748
+phase responses 383 137939 19184 246845
+phase postings 218 45559 6278 93555
+case report_storm 3
+phase claims 361 70332 10325 151841
+phase responses 383 196575 19824 579452
+phase postings 218 48060 6129 106629
+case report_storm 4
+phase claims 361 72557 10495 161987
+phase responses 383 183107 18987 266044
+phase postings 218 48713 6195 114530
+case wide 0
+phase claims 391 94950 11640 280670
+phase responses 391 161374 16965 282200
+phase postings 378 98687 10502 159846
+case wide 1
+phase claims 391 93055 11407 179505
+phase responses 391 158988 16574 272724
+phase postings 378 98306 10790 173882
+case wide 2
+phase claims 391 93961 11635 190321
+phase responses 391 168591 17548 277704
+phase postings 378 94663 10717 170424
+case wide 3
+phase claims 391 94196 11692 216726
+phase responses 391 206413 16678 256708
+phase postings 378 116978 10826 210108
+case wide 4
+phase claims 391 157877 11857 196613
+phase responses 391 160745 17093 264041
+phase postings 378 99020 11159 187710

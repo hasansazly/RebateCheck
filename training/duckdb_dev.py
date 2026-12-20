@@ -20,6 +20,8 @@ SEED = "development-training-duckdb-gap-01"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
+    parser.add_argument("--seed", default=SEED, help="Development dataset only")
+    parser.add_argument("--comparison-name", choices=("RC", "parent"), default="RC")
     args = parser.parse_args()
     study.check(inputs._native is not None and gc.isenabled(), "Build native; enable GC")
     flags = ("POLARS_MAX_THREADS", "OPENBLAS_NUM_THREADS", "PYTHONHASHSEED")
@@ -30,11 +32,11 @@ def main():
     duckdb = engine("DuckDB")
     with modules_at(args.baseline.resolve()) as (old_inputs, baseline, _):
         study.check(old_inputs._native is not None, "Build baseline native")
-        methods = {"training": changes.changed_csv_keys, "RC": baseline.changed_csv_keys,
+        methods = {"training": changes.changed_csv_keys, args.comparison_name: baseline.changed_csv_keys,
                    "DuckDB": duckdb}
         order = list(methods)
         for profile in study.PROFILES:
-            a,ma,b,mb,truth = study.c.profiles(SEED,profile)
+            a,ma,b,mb,truth = study.c.profiles(args.seed,profile)
             args4 = a,ma,b,mb
             study.check(study.c.oracle(*args4) == truth, "Independent oracle")
             with patch.object(inputs,"_native",None):
@@ -51,7 +53,7 @@ def main():
                     del out
             stats=study.paired(samples["training"],samples["DuckDB"])
             medians={k:median(v)/1e6 for k,v in samples.items()}
-            print(json.dumps(dict(profile=profile, seed=SEED, duckdb_version=expected,
+            print(json.dumps(dict(profile=profile, seed=args.seed, duckdb_version=expected,
                                   exact_changes=len(truth), samples_ns=samples, medians_ms=medians,
                                   required_reduction_pct=max(0,100*(1-0.9*medians["DuckDB"]/medians["training"])),
                                   versus_duckdb=stats)),flush=True)
