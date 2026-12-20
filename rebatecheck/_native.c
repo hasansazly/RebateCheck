@@ -87,6 +87,60 @@ static PyObject *identity(const Schema *s, PyObject **fields) {
     return key;
 }
 
+/* Exact scoped bucket lookup. Cache hits require both owned object
+ * identities; all cache misses use full Unicode pair equality in PyDict.
+ * At most 128 dedicated groups are allocated per table; the remaining
+ * scopes share a flat dictionary of full exact keys under the None sentinel. */
+#define SCOPE_CACHE 64u
+#define SCOPE_LIMIT 128
+typedef struct { PyObject *pair, *bucket; } ScopeEntry;
+
+static PyObject *scope_bucket(PyObject *index, PyObject *supplier, PyObject *branch,
+                              ScopeEntry *cache, PyObject **overflow, int create) {
+    const unsigned slot=(unsigned)(((uintptr_t)supplier>>4)^((uintptr_t)branch>>6))&(SCOPE_CACHE-1u);
+    ScopeEntry *entry=cache+slot;
+    if(entry->pair && supplier==PyTuple_GET_ITEM(entry->pair,0) &&
+                      branch==PyTuple_GET_ITEM(entry->pair,1)) return entry->bucket;
+    PyObject *pair=PyTuple_Pack(2,supplier,branch);
+    if(!pair) return NULL;
+    PyObject *bucket=PyDict_GetItemWithError(index,pair);
+    if(!bucket && !PyErr_Occurred()) {
+        if(*overflow) {
+            bucket=*overflow;
+        } else if(create) {
+            int full=PyDict_Size(index)>=SCOPE_LIMIT;
+            PyObject *fresh=PyDict_New();
+            if(fresh) {
+                bucket=PyDict_SetDefault(index,full?Py_None:pair,fresh);
+                Py_DECREF(fresh);
+                if(full && bucket) *overflow=bucket;
+            }
+        }
+    }
+    if(bucket && !PyDict_CheckExact(bucket)) {
+        PyErr_SetString(PyExc_ValueError,"Invalid scoped index bucket");
+    }
+    if(PyErr_Occurred()) {Py_DECREF(pair);return NULL;}
+    Py_XDECREF(entry->pair);Py_XDECREF(entry->bucket);
+    entry->pair=pair;entry->bucket=Py_XNewRef(bucket);
+    return bucket;
+}
+
+static PyObject *local_identity(const Schema *s, PyObject **fields) {
+    if(s->nk==3) return Py_NewRef(fields[s->keys[2]]);
+    return PyTuple_Pack(2,fields[s->keys[2]],fields[s->keys[3]]);
+}
+
+static PyObject *scoped_identity(const Schema *s, PyObject *scope, PyObject *local) {
+    if(s->nk==3 && PyUnicode_CheckExact(local))
+        return PyTuple_Pack(3,PyTuple_GET_ITEM(scope,0),PyTuple_GET_ITEM(scope,1),local);
+    if(s->nk==4 && PyTuple_CheckExact(local) && PyTuple_GET_SIZE(local)==2)
+        return PyTuple_Pack(4,PyTuple_GET_ITEM(scope,0),PyTuple_GET_ITEM(scope,1),
+                              PyTuple_GET_ITEM(local,0),PyTuple_GET_ITEM(local,1));
+    PyErr_SetString(PyExc_ValueError,"Invalid local identity");
+    return NULL;
+}
+
 /* Compact index values keep exact cents unboxed and the seen bit inline.
  * The variable-size object owns only non-key text references, plus the
  * amount position for Python's independent control summation. */
@@ -165,7 +219,9 @@ static PyObject *records(PyObject *self, PyObject *args) {
     PyObject *prior=Py_None,*findings=Py_None,*known=Py_None,*added=NULL,*modified=NULL,*removed=NULL;
     PyObject *out=NULL,*ids=NULL,*template=NULL,*amount_key=NULL,*source_key=NULL;
     PyObject *field_names[10]={NULL};
-    PyObject *row=NULL,*key=NULL,*money=NULL,*item=NULL,*source_value=NULL;
+    PyObject *row=NULL,*key=NULL,*local=NULL,*money=NULL,*item=NULL,*source_value=NULL;
+    ScopeEntry scope_cache[SCOPE_CACHE]={{NULL,NULL}};
+    PyObject *overflow=NULL;
     Py_ssize_t width,max_rows,count=0;
     int compact,kind=-1,indices[10]={0},summarize=0;
     uint64_t total_lo=0,total_hi=0;
@@ -211,6 +267,14 @@ static PyObject *records(PyObject *self, PyObject *args) {
         if(!added || !modified || !removed) goto fail;
     }
     if(!iterator || !out) goto fail;
+    if(streaming) {
+        overflow=PyDict_GetItemWithError(prior,Py_None);
+        if(!overflow && PyErr_Occurred()) goto fail;
+        if(overflow && !PyDict_CheckExact(overflow)) {
+            PyErr_SetString(PyExc_ValueError,"Invalid scoped index overflow");
+            goto fail;
+        }
+    }
     if(!compact) {
         ids=PySet_New(NULL); template=PyDict_New();
         amount_key=PyUnicode_FromString("amount"); source_key=PyUnicode_FromString("source");
@@ -285,12 +349,24 @@ static PyObject *records(PyObject *self, PyObject *args) {
                 }
             } else {bad(table,count+1,"Unsupported status, expected ISSUED, HOLD or REJECTED");goto fail;}
         } else if(!amount) {bad(table,count+1,"Use positive amounts");goto fail;}
-        key=identity(s,fields);
-        if(!key) goto fail;
+        PyObject *bucket=NULL;
+        if(compact) {
+            bucket=scope_bucket(streaming?prior:out,fields[0],fields[1],scope_cache,&overflow,!streaming);
+            if(!bucket && PyErr_Occurred()) goto fail;
+            if(bucket) {
+                local=bucket==overflow?identity(s,fields):local_identity(s,fields);
+                if(!local) goto fail;
+            }
+        } else {
+            key=identity(s,fields);
+            if(!key) goto fail;
+        }
         if(streaming) {
-            PyObject *old=PyDict_GetItemWithError(prior,key);
+            PyObject *old=bucket?PyDict_GetItemWithError(bucket,local):NULL;
             if(!old) {
                 if(PyErr_Occurred()) goto fail;
+                key=identity(s,fields);
+                if(!key) goto fail;
                 // Unmatched additions alone need a separate uniqueness set.
                 Py_ssize_t size=PySet_GET_SIZE(out);
                 if(PySet_Add(out,key)<0) goto fail;
@@ -310,18 +386,21 @@ static PyObject *records(PyObject *self, PyObject *args) {
                     if(eq<0) goto fail;
                     same=eq;
                 }
-                if(!same && emit(findings,table,modified,key)<0) goto fail;
+                if(!same) {
+                    key=bucket==overflow?Py_NewRef(local):identity(s,fields);
+                    if(!key || emit(findings,table,modified,key)<0) goto fail;
+                }
             }
             if(summarize) {
                 total_lo+=(uint64_t)amount;
                 if(total_lo<(uint64_t)amount) total_hi++;
             }
-            count++;Py_CLEAR(row);Py_CLEAR(key);continue;
+            count++;Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(local);continue;
         }
         if(compact) {
             item=payload(s,fields,amount);
             if(!item) goto fail;
-            PyObject *entry=PyDict_SetDefault(out,key,item);
+            PyObject *entry=PyDict_SetDefault(bucket,local,item);
             if(!entry) goto fail;
             if(entry!=item) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
         } else {
@@ -340,7 +419,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
             Py_CLEAR(source_value);
         }
         count++;
-        Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(money);Py_CLEAR(item);
+        Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(local);Py_CLEAR(money);Py_CLEAR(item);
     }
     if(PyErr_Occurred()) {
         if(PyErr_ExceptionMatches(csv_error)) {
@@ -357,12 +436,23 @@ static PyObject *records(PyObject *self, PyObject *args) {
         goto fail;
     }
     if(streaming) {
-        Py_ssize_t pos=0;PyObject *k,*value;
-        while(PyDict_Next(prior,&pos,&k,&value)) {
-            if(Py_TYPE(value)!=&CompactType || Py_SIZE(value)!=s->n-s->nk-1) {
-                PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
+        Py_ssize_t pos=0;PyObject *scope,*bucket;
+        while(PyDict_Next(prior,&pos,&scope,&bucket)) {
+            if((scope!=Py_None && (!PyTuple_CheckExact(scope) || PyTuple_GET_SIZE(scope)!=2))
+               || !PyDict_CheckExact(bucket)) {
+                PyErr_SetString(PyExc_ValueError,"Invalid scoped index");goto fail;
             }
-            if(!((CompactRow*)value)->seen && emit(findings,table,removed,k)<0) goto fail;
+            Py_ssize_t member=0;PyObject *k,*value;
+            while(PyDict_Next(bucket,&member,&k,&value)) {
+                if(Py_TYPE(value)!=&CompactType || Py_SIZE(value)!=s->n-s->nk-1) {
+                    PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
+                }
+                if(!((CompactRow*)value)->seen) {
+                    key=scope==Py_None?Py_NewRef(k):scoped_identity(s,scope,k);
+                    if(!key || emit(findings,table,removed,key)<0) goto fail;
+                    Py_CLEAR(key);
+                }
+            }
         }
         Py_CLEAR(out);
         out=summarize?Py_BuildValue("(nKK)",count,(unsigned long long)total_hi,(unsigned long long)total_lo):PyLong_FromSsize_t(count);
@@ -372,9 +462,12 @@ static PyObject *records(PyObject *self, PyObject *args) {
 fail:
     Py_CLEAR(out);
 cleanup:
-    Py_XDECREF(row);Py_XDECREF(key);Py_XDECREF(money);Py_XDECREF(item);Py_XDECREF(source_value);
+    Py_XDECREF(row);Py_XDECREF(key);Py_XDECREF(local);Py_XDECREF(money);Py_XDECREF(item);Py_XDECREF(source_value);
     Py_XDECREF(added);Py_XDECREF(modified);Py_XDECREF(removed);
     Py_XDECREF(iterator);Py_XDECREF(ids);Py_XDECREF(template);Py_XDECREF(amount_key);Py_XDECREF(source_key);
+    for(unsigned i=0;i<SCOPE_CACHE;i++) {
+        Py_XDECREF(scope_cache[i].pair);Py_XDECREF(scope_cache[i].bucket);
+    }
     for(int i=0;i<10;i++) Py_XDECREF(field_names[i]);
     return out;
 }

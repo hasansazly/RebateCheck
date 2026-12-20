@@ -290,9 +290,10 @@ class Gates(unittest.TestCase):
             return files(claims, responses, postings, recode=current), claims
 
         a, _ = snapshot(scopes, False)
-        b, claim_rows = snapshot(list(reversed(scopes[1:])) + [("NEW", "Ω")], True)
+        remaining = [scope for i, scope in enumerate(scopes) if i not in (0, 150)]
+        b, claim_rows = snapshot(remaining[::-1] + [("NEW", "Ω")], True)
         truth = set()
-        for op, scope in (("removed", scopes[0]), ("added", ("NEW", "Ω")),
+        for op, scope in (("removed", scopes[0]), ("removed", scopes[150]), ("added", ("NEW", "Ω")),
                           ("modified", ("e\u0301", "N"))):
             truth.update({("claims", op, *scope, "01", "01"),
                           ("responses", op, *scope, "007"),

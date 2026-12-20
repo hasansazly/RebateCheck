@@ -22,6 +22,8 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("--seed", default=SEED, help="Development dataset only")
     parser.add_argument("--comparison-name", choices=("RC", "parent"), default="RC")
+    parser.add_argument("--unique-scopes", action="store_true",
+                        help="Stress case outside the seven official profiles")
     args = parser.parse_args()
     study.check(inputs._native is not None and gc.isenabled(), "Build native; enable GC")
     flags = ("POLARS_MAX_THREADS", "OPENBLAS_NUM_THREADS", "PYTHONHASHSEED")
@@ -35,8 +37,10 @@ def main():
         methods = {"training": changes.changed_csv_keys, args.comparison_name: baseline.changed_csv_keys,
                    "DuckDB": duckdb}
         order = list(methods)
-        for profile in study.PROFILES:
-            a,ma,b,mb,truth = study.c.profiles(args.seed,profile)
+        if args.unique_scopes:
+            from .duckdb_memory import unique_scopes
+        for profile in (("unique_scopes",) if args.unique_scopes else study.PROFILES):
+            a,ma,b,mb,truth = unique_scopes() if args.unique_scopes else study.c.profiles(args.seed,profile)
             args4 = a,ma,b,mb
             study.check(study.c.oracle(*args4) == truth, "Independent oracle")
             with patch.object(inputs,"_native",None):

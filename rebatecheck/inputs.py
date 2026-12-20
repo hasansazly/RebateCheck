@@ -225,7 +225,7 @@ def check_controls(tables, controls, *, compact=False, summarized=False):
                 or not isinstance(spec["usd"], str)
                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,17})[.][0-9]{2}", spec["usd"])):
             raise ValueError(f"{name}.csv controls require integer rows and exact USD such as 123.45")
-        count = rows[0] if summarized else len(rows)
+        count = rows[0] if summarized else (sum(map(len, rows.values())) if compact else len(rows))
         if spec["rows"] != count:
             raise ValueError(f"{name}.csv row control expected {spec['rows']}, read {count}")
         if summarized:
@@ -234,7 +234,7 @@ def check_controls(tables, controls, *, compact=False, summarized=False):
             # Compact payload is canonical non-identity fields, money included.
             payload = [field for field in FIELDS[name] if field not in ID_FIELDS[name]]
             amount_index = payload.index(MONEY_FIELD[name])
-            total = sum(row[amount_index] for row in rows.values())
+            total = sum(row[amount_index] for group in rows.values() for row in group.values())
         else:
             total = sum(row["amount"] for row in rows)
         if int(spec["usd"].replace(".", "")) != total:
@@ -274,10 +274,10 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
             # mapping. Never reuse a reference *control*: check the current
             # controls in their original order using the validated amounts.
             index = prior.pop(table)
-            count = len(index)
+            count = sum(map(len, index.values()))
             if summarized:
                 i = AMOUNT_INDEX[table]
-                total = sum(row[i] for row in index.values())
+                total = sum(row[i] for group in index.values() for row in group.values())
                 tables[table] = (count, total >> 64, total & ((1 << 64)-1))
             else:
                 tables[table] = count
