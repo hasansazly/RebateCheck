@@ -271,6 +271,15 @@ class Gates(unittest.TestCase):
                 self.assertEqual(result.returncode,expected,result.stderr)
         self.run_pilot()
 
+    def test_addition_and_removal_with_identical_row_and_amount_controls(self):
+        a = files([claim(c="01", sku="SKU"), claim(c="02", sku="SKU")])
+        b = files([claim(c="01", sku="SKU"), claim(c="03", sku="SKU")], recode=True)
+        expected = {("claims", "added", "A", "N", "03", "01"),
+                    ("claims", "removed", "A", "N", "02", "01")}
+        ca = controls(a)
+        self.assertEqual(controls(b), ca)
+        self.assertEqual(findings(a, b, reference_controls=ca, controls=ca), expected)
+
     def test_scoped_lookup_churn_keeps_removals_and_duplicates_exact(self):
         # More distinct scopes than a small cache, with delimiter-shaped and
         # visually equivalent Unicode scopes, and identical IDs in each.

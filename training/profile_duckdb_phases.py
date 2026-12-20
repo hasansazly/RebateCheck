@@ -1,4 +1,5 @@
 """Development-only wall times by side of the strict key-preflight path."""
+import argparse
 from collections import defaultdict
 import json
 from statistics import median
@@ -13,11 +14,14 @@ SEED = "development-training-duckdb-phases-02"
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", default=SEED)
+    options = parser.parse_args()
     native = inputs._native
     if native is None:
         raise SystemExit("Build the native accelerator first.")
     for profile in ("needle", "report_storm", "wide"):
-        a, ma, b, mb, truth = study.c.profiles(SEED, profile)
+        a, ma, b, mb, truth = study.c.profiles(options.seed, profile)
         args = (a, ma, b, mb)
         study.check(study.c.oracle(*args) == truth, "Independent Decimal oracle")
         samples = defaultdict(list)
@@ -41,7 +45,7 @@ def main():
             del out
             for name in ("wall", "reference_records", "current_records", "other"):
                 samples[name].append(phase[name])
-        print(json.dumps(dict(profile=profile, seed=SEED, changes=len(truth),
+        print(json.dumps(dict(profile=profile, seed=options.seed, changes=len(truth),
                               samples_ns=samples,
                               medians_ms={k: median(v) / 1e6 for k, v in samples.items()})),
               flush=True)
