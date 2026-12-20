@@ -76,6 +76,9 @@ static int raw_amount_cents(const unsigned char *p, Py_ssize_t n, unsigned long 
     return 1;
 }
 
+#include "_post_span.h"
+#include "_post_match.h"
+
 static int amount_cents(PyObject *v, unsigned long long *result) {
     return PyUnicode_IS_ASCII(v) && raw_amount_cents(PyUnicode_1BYTE_DATA(v),PyUnicode_GET_LENGTH(v),result);
 }
@@ -581,6 +584,9 @@ cleanup:
 
 static PyMethodDef methods[]={
     {"tokenize",tokenize,METH_VARARGS,"Bounded streaming CSV tokenizer"},
+    {"_post_span_probe",post_span_probe,METH_VARARGS,"Development-only projected posting span probe"},
+    {"_posting_index",post_index,METH_VARARGS,"Experimental native posting index"},
+    {"_posting_compare",post_compare,METH_VARARGS,"Experimental native posting comparison"},
     {"records",records,METH_VARARGS,"Validate CSV rows into evidence or compact key maps"},
     {"indexed_diff",indexed_diff,METH_VARARGS,"Compare validated key maps"},
     {"table_differences",table_differences,METH_VARARGS,"Match rows while preserving complete evidence"},

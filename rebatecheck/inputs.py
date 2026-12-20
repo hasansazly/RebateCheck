@@ -253,14 +253,14 @@ def parse_memos(raw, mapping=None, *, controls=None):
     return _parse(raw, MEMO_TABLES, mapping, controls)
 
 
-def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None, reuse=None):
+def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None, reuse=None, post_spans=False):
     """Internal strictly validated compact representation for key-only preflight."""
     if _native is None:
         raise RuntimeError("Native accelerator is unavailable")
-    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known, reuse=reuse)
+    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known, reuse=reuse, post_spans=post_spans)
 
 
-def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None, reuse=None):
+def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None, reuse=None, post_spans=False):
     if set(raw) != set(names):
         raise ValueError("Provide these input tables: " + ", ".join(names))
     if mapping is not None and (not isinstance(mapping, dict) or set(mapping) != set(names)):
@@ -300,7 +300,28 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
         select = None if ordered else itemgetter(*fields.values())
         hashes[table + ".csv"] = hashlib.sha256(blob).hexdigest()
         if _native is not None:
-            tables[table] = _native.records(source, table, len(head), tuple(fields.values()),
+            columns_at = tuple(fields.values())
+            if post_spans and table in post_spans:
+                money_index = columns.index(MONEY_FIELD[table])
+                if prior is None:
+                    index = _native._posting_index(source, len(head), money_index, columns_at)
+                    if index is not None:
+                        tables[table] = (index, source, len(head), columns_at)
+                        continue
+                elif type(prior[table]) is tuple:
+                    index, old_source, old_width, old_columns = prior[table]
+                    trial = _native._posting_compare(source, len(head), money_index, columns_at, index)
+                    del index
+                    if trial is not None:
+                        tables[table], posting_findings = trial
+                        findings.update(posting_findings)
+                        del prior[table]
+                        continue
+                    del prior[table]
+                    prior[table] = _native.records(old_source, table, old_width,
+                                                   old_columns, MAX_ROWS, csv.Error, True,
+                                                   None, None, known, False)
+            tables[table] = _native.records(source, table, len(head), columns_at,
                                              MAX_ROWS, csv.Error, compact,
                                              prior[table] if prior is not None else None, findings, known, summarized)
             if prior is not None:

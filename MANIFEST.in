@@ -1,1 +1,3 @@
 include rebatecheck/_tokenizer.h
+include rebatecheck/_post_span.h
+include rebatecheck/_post_match.h

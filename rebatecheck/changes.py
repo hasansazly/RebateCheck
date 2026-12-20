@@ -65,7 +65,16 @@ def changed_csv_keys(reference_raw, reference_mapping, current_raw, current_mapp
     reuse_possible = (reference_mapping is None and current_mapping is None
                       and type(reference_raw) is dict and type(current_raw) is dict
                       and csv.field_size_limit() == 131072)
-    old = inputs._parse_indexes(reference_raw, reference_mapping, reference_controls, known=known)
+    post_spans = ()
+    if (reference_controls is None and controls is None
+            and type(reference_raw) is dict and type(current_raw) is dict):
+        post_spans = tuple(t for t in FIELDS
+                           if type(reference_raw.get(t)) is bytes
+                           and type(current_raw.get(t)) is bytes
+                           and len(current_raw[t]) >= 131072
+                           and (not reuse_possible or reference_raw[t] != current_raw[t]))
+    old = inputs._parse_indexes(reference_raw, reference_mapping, reference_controls,
+                                known=known, post_spans=post_spans)
     # Stream changed bytes. For identical tables, verify current controls
     # independently against the already verified record index.
     result = set()
@@ -75,5 +84,5 @@ def changed_csv_keys(reference_raw, reference_mapping, current_raw, current_mapp
                  if type(reference_raw[t]) is bytes and type(current_raw.get(t)) is bytes
                  and reference_raw[t] == current_raw[t]}
     inputs._parse_indexes(current_raw, current_mapping, controls, prior=old.rows,
-                          findings=result, known=known, reuse=reuse)
+                          findings=result, known=known, reuse=reuse, post_spans=post_spans)
     return result
