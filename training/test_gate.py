@@ -271,6 +271,42 @@ class Gates(unittest.TestCase):
                 self.assertEqual(result.returncode,expected,result.stderr)
         self.run_pilot()
 
+    def test_payload_text_exact_across_ascii_unicode_and_csv_escaping(self):
+        before_claims = [claim(c="01", sku="a,b"),
+                         claim(c="02", sku='a"b'),
+                         claim(c="03", sku="Café")]
+        after_claims = [claim(c="03", sku="Cafe"),
+                        claim(c="02", sku='a"b'),
+                        claim(c="01", sku="a,b")]
+        before_replies = [response("E1", "1.00", claim_id="001"),
+                          response("E2", "1.00", claim_id="ñ")]
+        after_replies = [response("E1", "1.00", claim_id="01"),
+                         response("E2", "1.00", claim_id="ñ")]
+        before_posts = [["A", "N", "Memo", "P1", "1.00"],
+                        ["A", "N", "M,2", "P2", "1.00"]]
+        after_posts = [["A", "N", "Mémo", "P1", "1.00"],
+                       ["A", "N", "M,2", "P2", "1.00"]]
+        # Exercise both small and large projected payloads, not merely the
+        # ordinary fallback on a test file below accelerator admission.
+        extras = [f"load{i:04}" for i in range(2300)]
+        claim_filler = [claim(c=k, sku="p" * 128) for k in extras]
+        reply_filler = [response(k, "1.00", claim_id="r" * 128) for k in extras]
+        posting_filler = [["A", "N", "m" * 128, k, "1.00"] for k in extras]
+        a = files(before_claims + claim_filler, before_replies + reply_filler, before_posts + posting_filler)
+        b = files(after_claims + claim_filler, after_replies + reply_filler,
+                  after_posts + posting_filler, recode=True)
+        self.assertTrue(all(len(blob) >= 256 * 1024 for blob in b.values()))
+        ca = controls(a)
+        self.assertEqual(controls(b), ca)
+        self.assertEqual(findings(a, b, reference_controls=ca, controls=ca),
+                         {("claims", "modified", "A", "N", "03", "01"),
+                          ("responses", "modified", "A", "N", "E1"),
+                          ("postings", "modified", "A", "N", "P1")})
+        for sku in (" leading", "trailing ", "ASCII\x7f", "x" * 1025):
+            invalid = {**b, "claims": encode("claims", [claim(c="01", sku=sku)] + claim_filler, recode=True)}
+            with self.assertRaisesRegex(ValueError, "Missing or invalid sku"):
+                findings(a, invalid)
+
     def test_addition_and_removal_with_identical_row_and_amount_controls(self):
         a = files([claim(c="01", sku="SKU"), claim(c="02", sku="SKU")])
         b = files([claim(c="01", sku="SKU"), claim(c="03", sku="SKU")], recode=True)

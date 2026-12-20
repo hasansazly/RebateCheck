@@ -1,0 +1,106 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 5664413..5b4e309 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -257,6 +257,11 @@ static PyObject *records(PyObject *self, PyObject *args) {
+     if(token) {
+         token->projected=1;token->width=(int)width;token->money_col=indices[s->money];
+         token->compact=compact;token->field_count=s->n;
++        // Current row payload only: no identity, status, memo/reason rules, or money.
++        if(streaming && token->size>=256*1024)
++            token->ascii_mask=kind==0?(1u<<4):kind==1?((1u<<2)|(1u<<3)|(1u<<4)):(1u<<2);
++        else token->ascii_mask=0;
++        memset(token->ascii_start,0,sizeof(token->ascii_start));
+         memset(token->project,0,sizeof(token->project));
+         for(int i=0;i<s->n;i++) {token->project[indices[i]]=1;token->out_index[indices[i]]=i;}
+     }
+@@ -300,6 +305,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         for(int i=0;i<s->n;i++) {
+             PyObject *v=PyList_GET_ITEM(row,projected?i:indices[i]);
+             fields[i]=v;
++            if(projected && token->ascii_start[i]) continue;
+             if(i==s->money && projected) {
+                 if(!token->money_valid) {bad(table,count+1,"Expected unsigned USD with up to two decimals");goto fail;}
+                 amount=token->money_amount;
+@@ -382,7 +388,14 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 int j=0, same=previous->amount==amount;
+                 for(int i=0;same && i<s->n;i++) {
+                     if((s->keymask & (1u<<i)) || i==s->money) continue;
+-                    int eq=PyObject_RichCompareBool(previous->texts[j++],fields[i],Py_EQ);
++                    PyObject *old_text=previous->texts[j++];
++                    if(projected && token->ascii_start[i]) {
++                        Py_ssize_t n=token->ascii_length[i];
++                        same=PyUnicode_IS_ASCII(old_text) && PyUnicode_GET_LENGTH(old_text)==n &&
++                             memcmp(PyUnicode_1BYTE_DATA(old_text),token->ascii_start[i],(size_t)n)==0;
++                        continue;
++                    }
++                    int eq=PyObject_RichCompareBool(old_text,fields[i],Py_EQ);
+                     if(eq<0) goto fail;
+                     same=eq;
+                 }
+@@ -462,6 +475,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+ fail:
+     Py_CLEAR(out);
+ cleanup:
++    if(token) token->ascii_mask=0;
+     Py_XDECREF(row);Py_XDECREF(key);Py_XDECREF(local);Py_XDECREF(money);Py_XDECREF(item);Py_XDECREF(source_value);
+     Py_XDECREF(added);Py_XDECREF(modified);Py_XDECREF(removed);
+     Py_XDECREF(iterator);Py_XDECREF(ids);Py_XDECREF(template);Py_XDECREF(amount_key);Py_XDECREF(source_key);
+diff --git a/rebatecheck/_tokenizer.h b/rebatecheck/_tokenizer.h
+index 5e3b56a..5c3828d 100644
+--- a/rebatecheck/_tokenizer.h
++++ b/rebatecheck/_tokenizer.h
+@@ -26,6 +26,9 @@ typedef struct {
+     int out_index[80];
+     unsigned char project[80];
+     int valid[80];
++    unsigned ascii_mask;
++    const char *ascii_start[10];
++    Py_ssize_t ascii_length[10];
+ } TokenReader;
+ 
+ static void token_dealloc(TokenReader *self) {
+@@ -100,6 +103,17 @@ static PyObject *token_delegate(TokenReader *self,Py_ssize_t start) {
+     return PyIter_Next(self->delegate);
+ }
+ 
++/* Only the printable nonempty ASCII subset is accepted by this shortcut.
++ * Other lexical forms go through the existing decoder and text validator. */
++static int plain_ascii(const char *p, Py_ssize_t n) {
++    if(n<1 || n>1024 || p[0]==' ' || p[n-1]==' ') return 0;
++    for(Py_ssize_t j=0;j<n;j++) {
++        unsigned char c=(unsigned char)p[j];
++        if(c<32 || c>126) return 0;
++    }
++    return 1;
++}
++
+ static PyObject *token_next(TokenReader *self) {
+     self->has_valid=0;
+     if(self->delegate) return PyIter_Next(self->delegate);
+@@ -145,7 +159,16 @@ static PyObject *token_next(TokenReader *self) {
+                     (const unsigned char*)(s+begin),end-begin,&self->money_amount);
+                 value=Py_NewRef(Py_None);
+             } else {
+-                value=(self->projected && (col>=80 || !self->project[col])) ?
++                int span=0;
++                if(counted && self->compact && self->ascii_mask) {
++                    int i=self->out_index[col];
++                    if(self->ascii_mask & (1u<<i)) {
++                        span=!escaped && plain_ascii(s+begin,end-begin);
++                        self->ascii_start[i]=span?s+begin:NULL;
++                        self->ascii_length[i]=end-begin;
++                    }
++                }
++                value=(span || (self->projected && (col>=80 || !self->project[col]))) ?
+                        Py_NewRef(Py_None) : token_value(self,s+begin,end-begin,escaped,
+                            counted && col!=self->money_col ? &self->valid[col] : NULL);
+             }
+@@ -201,6 +224,7 @@ static PyObject *tokenize(PyObject *self,PyObject *args) {
+     reader->size=PyBytes_GET_SIZE(blob);reader->pos=0;reader->limit=limit;
+     reader->compact=0;reader->field_count=0;reader->money_valid=0;reader->money_amount=0;
+     reader->projected=0;reader->width=0;reader->money_col=-1;reader->has_valid=0;memset(reader->project,0,sizeof(reader->project));
++    reader->ascii_mask=0;memset(reader->ascii_start,0,sizeof(reader->ascii_start));
+     reader->cache=PyMem_Calloc(TOKEN_CACHE,sizeof(TokenEntry));
+     if(!reader->cache) {Py_DECREF(reader);return PyErr_NoMemory();}
+     if(reader->size>=3 && memcmp(reader->data,"\xef\xbb\xbf",3)==0) reader->pos=3;
