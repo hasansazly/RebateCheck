@@ -26,6 +26,8 @@ ID_FIELDS = {
     "postings": ("supplier", "branch", "posting"),
 }
 IDENTITY = {table: itemgetter(*fields) for table, fields in ID_FIELDS.items()}
+AMOUNT_INDEX = {t: [f for f in fields if f not in ID_FIELDS[t]].index(MONEY_FIELD[t])
+                for t, fields in FIELDS.items()}
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
 AMOUNT = re.compile(r"[0-9]{1,13}(?:[.][0-9]{1,2})?")
 MAX_FILE = 5 * 1024 * 1024
@@ -251,14 +253,14 @@ def parse_memos(raw, mapping=None, *, controls=None):
     return _parse(raw, MEMO_TABLES, mapping, controls)
 
 
-def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None):
+def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None, reuse=None):
     """Internal strictly validated compact representation for key-only preflight."""
     if _native is None:
         raise RuntimeError("Native accelerator is unavailable")
-    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known)
+    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known, reuse=reuse)
 
 
-def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None):
+def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None, reuse=None):
     if set(raw) != set(names):
         raise ValueError("Provide these input tables: " + ", ".join(names))
     if mapping is not None and (not isinstance(mapping, dict) or set(mapping) != set(names)):
@@ -267,6 +269,22 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
     summarized = prior is not None and controls is not None
     known = {} if known is None else known
     for table in names:
+        if reuse and table in reuse:
+            # The caller already checked exact byte equality and the default
+            # mapping. Never reuse a reference *control*: check the current
+            # controls in their original order using the validated amounts.
+            index = prior.pop(table)
+            count = len(index)
+            if summarized:
+                i = AMOUNT_INDEX[table]
+                total = sum(row[i] for row in index.values())
+                tables[table] = (count, total >> 64, total & ((1 << 64)-1))
+            else:
+                tables[table] = count
+            hashes[table + ".csv"] = reuse[table]
+            selected[table] = {name: name for name in FIELDS[table]}
+            del index
+            continue
         blob = raw[table]
         source = reader(blob, table, stream=True)
         head = _header(source, table)
