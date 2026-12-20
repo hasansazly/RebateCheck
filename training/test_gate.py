@@ -271,6 +271,40 @@ class Gates(unittest.TestCase):
                 self.assertEqual(result.returncode,expected,result.stderr)
         self.run_pilot()
 
+    def test_scoped_lookup_churn_keeps_removals_and_duplicates_exact(self):
+        # More distinct scopes than a small cache, with delimiter-shaped and
+        # visually equivalent Unicode scopes, and identical IDs in each.
+        scopes = [(f"S{i:03}", "Ω") for i in range(193)]
+        scopes += [("A|B", "C"), ("A", "B|C"), ("é", "N"), ("e\u0301", "N")]
+
+        def snapshot(parts, current):
+            claims, responses, postings = [], [], []
+            for supplier, branch in parts:
+                changed = current and (supplier, branch) == ("e\u0301", "N")
+                amount = "1.01" if changed else "1.00"
+                claims.extend([claim(supplier, branch, "01", amount),
+                               [supplier, branch, "01", "02", "OTHER", "2.00"]])
+                responses.append([supplier, branch, "01", "01", "SKU", "007",
+                                  "ISSUED", "03", amount, ""])
+                postings.append([supplier, branch, "03", "0007", amount])
+            return files(claims, responses, postings, recode=current), claims
+
+        a, _ = snapshot(scopes, False)
+        b, claim_rows = snapshot(list(reversed(scopes[1:])) + [("NEW", "Ω")], True)
+        truth = set()
+        for op, scope in (("removed", scopes[0]), ("added", ("NEW", "Ω")),
+                          ("modified", ("e\u0301", "N"))):
+            truth.update({("claims", op, *scope, "01", "01"),
+                          ("responses", op, *scope, "007"),
+                          ("postings", op, *scope, "0007")})
+            if op != "modified":
+                truth.add(("claims", op, *scope, "01", "02"))
+        self.assertEqual(findings(a, b, reference_controls=controls(a), controls=controls(b)), truth)
+        for extra in (claim_rows[0], claim_rows[-1]):
+            invalid = {**b, "claims": encode("claims", claim_rows + [extra], recode=True)}
+            with self.assertRaisesRegex(ValueError, "repeated identifier within supplier and branch"):
+                findings(a, invalid)
+
     def test_28_wide_mapped_projection_keeps_strict_grammar(self):
         headings = [f"vendor_{name}" for name in HEAD["claims"]]
         headings += [f"extra_{i:02}" for i in range(74)]
