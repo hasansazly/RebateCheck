@@ -2,15 +2,15 @@
 
 Check what you claimed, what suppliers credited and what reached your ledger. RebateCheck links each difference to the original records, even when the grand totals balance.
 
-**1.0.0rc1 (release candidate)** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
+**1.0.0rc2 (release candidate)** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
 
-[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_0110.md) · [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) · [Changelog](CHANGELOG.md)
+[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](training/DUCKDB_RESULTS.md) · [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) · [Changelog](CHANGELOG.md)
 
 ![Two line discrepancies disappear inside matching $200 totals](docs/assets/offsets.svg)
 
 ## Try it locally
 
-Download and unzip the repository, or clone it with Git. Open a terminal in the folder containing this README.
+Download and unzip the source archive, or clone the repository. Open a terminal in the folder containing this README. If you already downloaded a wheel, install it with `python -m pip install PATH_TO_WHEEL.whl` and run `rebatecheck web`.
 
     python3 -m rebatecheck web
 
@@ -72,7 +72,20 @@ For this command, **0** means agreement with the supplied expectations. The demo
 
 ## Evidence and reproduction
 
-The independent [Prompt 28 qualification](docs/BENCHMARK_0110.md) detected all **21,343** planted changes with zero false alerts on 127 synthetic pairs. RebateCheck used less total peak memory than both engines on all seven profiles; it was clearly faster on two. Read the full results and scope before comparing engines.
+On the [independent blind CSV changed-key benchmark](training/DUCKDB_RESULTS.md), the native RebateCheck candidate beat pinned single-threaded DuckDB on all seven synthetic profiles, winning all 105 timed comparisons. Median latency was 13–46% lower on the five large profiles. Results matched an independent Decimal oracle on all 127 data pairs. The benchmark measured the native Python API below, not the browser, full reports, the financial-control path, or general database workloads. The portable wheel runs without the native accelerator and does not carry the timing claim.
+
+To try the same key-only operation from Python:
+
+```python
+from rebatecheck.changes import changed_csv_keys
+from rebatecheck.inputs import read_files
+
+keys = changed_csv_keys(read_files("earlier"), None, read_files("current"), None)
+for key in sorted(keys):
+    print(key)
+```
+
+Each folder must contain `claims.csv`, `responses.csv` and `postings.csv` for the same settled period. Use the CLI or browser for source-linked reports. To check whether an installed build includes the native path, run `python -c "from rebatecheck import inputs; print(inputs._native is not None)"`. To reproduce the sealed measurements, use the original study checkout identified in the results; the historical evidence is not re-sealed for this package.
 
 | Version | Scope | Result |
 |---|---|---|

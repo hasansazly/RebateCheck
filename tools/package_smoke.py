@@ -87,7 +87,41 @@ def main():
                  "assert code == 200 and 'Short credit' in html; "
                  "code,html=s.change('/cent', {'version':s.version}); "
                  "assert code == 200 and 'P1' in html and 'P2' in html"], work, env)
-            print(f"{mode}: source distribution, isolated wheel, CLI and server demos passed")
+            run([child, "-I", "-c", r"""
+import csv
+import io
+from unittest.mock import patch
+from rebatecheck import inputs
+from rebatecheck.changes import changed_csv_keys
+
+def postings(change):
+    data = io.StringIO(newline="")
+    writer = csv.writer(data)
+    writer.writerow(inputs.FIELDS["postings"])
+    for i in range(4300):
+        writer.writerow(["A", "NE", "Memo" * 10, str(i),
+                         "1.01" if i == 1300 and change else "1.00"])
+    return data.getvalue().encode("utf-8")
+
+base = {"claims": b"supplier,branch,claim,line,sku,requested_usd\nA,NE,C,01,SKU,1.00\n",
+        "responses": (",".join(inputs.FIELDS["responses"]) + "\n").encode("utf-8")}
+args = ({**base, "postings": postings(False)}, None,
+        {**base, "postings": postings(True)}, None)
+expected = {("postings", "modified", "A", "NE", "1300")}
+if inputs._native is None:
+    assert changed_csv_keys(*args) == expected
+else:
+    seen = []
+    original = inputs._native._posting_compare
+    def observed(*args):
+        result = original(*args)
+        seen.append(result is not None)
+        return result
+    with patch.object(inputs._native, "_posting_compare", observed):
+        assert changed_csv_keys(*args) == expected
+    assert seen == [True], "Installed native matcher did not run"
+"""], work, env)
+            print(f"{mode}: source distribution, isolated wheel, CLI and server demos, and changed-key parity passed")
         if outputs["pure"] != outputs["native"]:
             raise RuntimeError("Demo reports differ between backends")
         if destination is not None:

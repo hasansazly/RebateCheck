@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0rc2 · Release candidate
+
+- Add native exact scoped CSV changed-key matching for claims, responses and postings, including quoted text and exact integer cents. Preserve the authoritative fallback, independent controls, full reports and the compiler-free build.
+- On the [sealed synthetic key-only benchmark](training/DUCKDB_RESULTS.md), won all seven profiles against pinned single-threaded DuckDB. The benchmark does not measure full reports or establish real vendor compatibility.
+- Document how to call the key-only Python API and verify the installed native path.
+
 ## 1.0.0rc1 · Release candidate
 
 - Retain the verified v0.10.0 parser and the dependency-free fallback. Add adversarial regression tests and an independent [qualification study](docs/BENCHMARK_0110.md), including missed speed goals.
