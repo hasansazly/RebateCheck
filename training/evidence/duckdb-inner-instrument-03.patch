@@ -1,0 +1,74 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 6d0b544..ba60357 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -7,6 +7,8 @@
+ #include <Python.h>
+ #include <stdint.h>
+ #include <stddef.h>
++#include <time.h>
++#include <stdio.h>
+ #include "_tokenizer.h"
+ 
+ typedef struct {
+@@ -160,6 +162,13 @@ static int emit(PyObject *result, PyObject *table, PyObject *action, PyObject *k
+  * The seen set still validates all duplicate identities; all changes are local
+  * until both complete inputs have passed validation.
+  */
++/* Development-only Linux instrumentation. */
++static uint64_t step_ns(void) {
++    struct timespec t;
++    clock_gettime(CLOCK_MONOTONIC,&t);
++    return (uint64_t)t.tv_sec*UINT64_C(1000000000)+(uint64_t)t.tv_nsec;
++}
++
+ static PyObject *records(PyObject *self, PyObject *args) {
+     PyObject *source,*table,*projection,*csv_error,*iterator=NULL;
+     PyObject *prior=Py_None,*findings=Py_None,*known=Py_None,*added=NULL,*modified=NULL,*removed=NULL;
+@@ -222,7 +231,14 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         }
+         if(PyDict_SetItem(template,amount_key,Py_None)<0 || PyDict_SetItem(template,source_key,Py_None)<0) goto fail;
+     }
+-    while((row=PyIter_Next(iterator))) {
++    uint64_t token_ns=0, rules_ns=0, match_ns=0;
++    int samples=0;
++    while(1) {
++        int sample=streaming && ((count & 63)==23);
++        uint64_t t0=sample?step_ns():0;
++        row=PyIter_Next(iterator);
++        if(!row) break;
++        uint64_t t1=sample?step_ns():0;
+         if(!PyList_CheckExact(row)) {
+             PyErr_SetString(PyExc_TypeError,"Native CSV reader requires lists"); goto fail;
+         }
+@@ -285,6 +301,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 }
+             } else {bad(table,count+1,"Unsupported status, expected ISSUED, HOLD or REJECTED");goto fail;}
+         } else if(!amount) {bad(table,count+1,"Use positive amounts");goto fail;}
++        uint64_t t2=sample?step_ns():0;
+         key=identity(s,fields);
+         if(!key) goto fail;
+         if(streaming) {
+@@ -316,7 +333,12 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 total_lo+=(uint64_t)amount;
+                 if(total_lo<(uint64_t)amount) total_hi++;
+             }
+-            count++;Py_CLEAR(row);Py_CLEAR(key);continue;
++            count++;Py_CLEAR(row);Py_CLEAR(key);
++            if(sample) {
++                uint64_t t3=step_ns();
++                token_ns+=t1-t0;rules_ns+=t2-t1;match_ns+=t3-t2;samples++;
++            }
++            continue;
+         }
+         if(compact) {
+             item=payload(s,fields,amount);
+@@ -357,6 +379,8 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         goto fail;
+     }
+     if(streaming) {
++        fprintf(stderr,"phase %s %d %llu %llu %llu\n",s->name,samples,
++            (unsigned long long)token_ns,(unsigned long long)rules_ns,(unsigned long long)match_ns);
+         Py_ssize_t pos=0;PyObject *k,*value;
+         while(PyDict_Next(prior,&pos,&k,&value)) {
+             if(Py_TYPE(value)!=&CompactType || Py_SIZE(value)!=s->n-s->nk-1) {

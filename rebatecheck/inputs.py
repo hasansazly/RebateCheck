@@ -26,6 +26,8 @@ ID_FIELDS = {
     "postings": ("supplier", "branch", "posting"),
 }
 IDENTITY = {table: itemgetter(*fields) for table, fields in ID_FIELDS.items()}
+AMOUNT_INDEX = {t: [f for f in fields if f not in ID_FIELDS[t]].index(MONEY_FIELD[t])
+                for t, fields in FIELDS.items()}
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
 AMOUNT = re.compile(r"[0-9]{1,13}(?:[.][0-9]{1,2})?")
 MAX_FILE = 5 * 1024 * 1024
@@ -223,7 +225,7 @@ def check_controls(tables, controls, *, compact=False, summarized=False):
                 or not isinstance(spec["usd"], str)
                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,17})[.][0-9]{2}", spec["usd"])):
             raise ValueError(f"{name}.csv controls require integer rows and exact USD such as 123.45")
-        count = rows[0] if summarized else len(rows)
+        count = rows[0] if summarized else (sum(map(len, rows.values())) if compact else len(rows))
         if spec["rows"] != count:
             raise ValueError(f"{name}.csv row control expected {spec['rows']}, read {count}")
         if summarized:
@@ -232,7 +234,7 @@ def check_controls(tables, controls, *, compact=False, summarized=False):
             # Compact payload is canonical non-identity fields, money included.
             payload = [field for field in FIELDS[name] if field not in ID_FIELDS[name]]
             amount_index = payload.index(MONEY_FIELD[name])
-            total = sum(row[amount_index] for row in rows.values())
+            total = sum(row[amount_index] for group in rows.values() for row in group.values())
         else:
             total = sum(row["amount"] for row in rows)
         if int(spec["usd"].replace(".", "")) != total:
@@ -251,14 +253,14 @@ def parse_memos(raw, mapping=None, *, controls=None):
     return _parse(raw, MEMO_TABLES, mapping, controls)
 
 
-def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None):
+def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None, reuse=None, post_spans=False):
     """Internal strictly validated compact representation for key-only preflight."""
     if _native is None:
         raise RuntimeError("Native accelerator is unavailable")
-    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known)
+    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known, reuse=reuse, post_spans=post_spans)
 
 
-def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None):
+def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None, reuse=None, post_spans=False):
     if set(raw) != set(names):
         raise ValueError("Provide these input tables: " + ", ".join(names))
     if mapping is not None and (not isinstance(mapping, dict) or set(mapping) != set(names)):
@@ -267,6 +269,22 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
     summarized = prior is not None and controls is not None
     known = {} if known is None else known
     for table in names:
+        if reuse and table in reuse:
+            # The caller already checked exact byte equality and the default
+            # mapping. Never reuse a reference *control*: check the current
+            # controls in their original order using the validated amounts.
+            index = prior.pop(table)
+            count = sum(map(len, index.values()))
+            if summarized:
+                i = AMOUNT_INDEX[table]
+                total = sum(row[i] for group in index.values() for row in group.values())
+                tables[table] = (count, total >> 64, total & ((1 << 64)-1))
+            else:
+                tables[table] = count
+            hashes[table + ".csv"] = reuse[table]
+            selected[table] = {name: name for name in FIELDS[table]}
+            del index
+            continue
         blob = raw[table]
         source = reader(blob, table, stream=True)
         head = _header(source, table)
@@ -282,7 +300,28 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
         select = None if ordered else itemgetter(*fields.values())
         hashes[table + ".csv"] = hashlib.sha256(blob).hexdigest()
         if _native is not None:
-            tables[table] = _native.records(source, table, len(head), tuple(fields.values()),
+            columns_at = tuple(fields.values())
+            if post_spans and table in post_spans:
+                money_index = columns.index(MONEY_FIELD[table])
+                if prior is None:
+                    index = _native._posting_index(source, len(head), money_index, columns_at)
+                    if index is not None:
+                        tables[table] = (index, source, len(head), columns_at)
+                        continue
+                elif type(prior[table]) is tuple:
+                    index, old_source, old_width, old_columns = prior[table]
+                    trial = _native._posting_compare(source, len(head), money_index, columns_at, index)
+                    del index
+                    if trial is not None:
+                        tables[table], posting_findings = trial
+                        findings.update(posting_findings)
+                        del prior[table]
+                        continue
+                    del prior[table]
+                    prior[table] = _native.records(old_source, table, old_width,
+                                                   old_columns, MAX_ROWS, csv.Error, True,
+                                                   None, None, known, False)
+            tables[table] = _native.records(source, table, len(head), columns_at,
                                              MAX_ROWS, csv.Error, compact,
                                              prior[table] if prior is not None else None, findings, known, summarized)
             if prior is not None:

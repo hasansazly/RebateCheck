@@ -1,0 +1,165 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 5664413..f0c76ad 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -87,6 +87,104 @@ static PyObject *identity(const Schema *s, PyObject **fields) {
+     return key;
+ }
+ 
++/* Experimental dedicated bucket; overflow stays in the CPython dict.
++ * Rehash uses cached application key hashes, not lossy identifiers. */
++typedef struct {Py_hash_t hash; PyObject *key,*value;} KeySlot;
++typedef struct {
++    PyObject_HEAD
++    size_t size,capacity;
++    KeySlot *entries;
++} ExactBucket;
++
++static void bucket_dealloc(ExactBucket *b) {
++    for(size_t j=0;j<b->capacity;j++) {
++        Py_XDECREF(b->entries[j].key);Py_XDECREF(b->entries[j].value);
++    }
++    PyMem_Free(b->entries);
++    Py_TYPE(b)->tp_free((PyObject *)b);
++}
++static Py_ssize_t bucket_len(PyObject *obj) {return (Py_ssize_t)((ExactBucket *)obj)->size;}
++static PyObject *bucket_values(ExactBucket *b, PyObject *unused) {
++    PyObject *list=PyList_New((Py_ssize_t)b->size);
++    if(!list) return NULL;
++    Py_ssize_t n=0;
++    for(size_t j=0;j<b->capacity;j++)
++        if(b->entries[j].value) PyList_SET_ITEM(list,n++,Py_NewRef(b->entries[j].value));
++    return list;
++}
++static PyMethodDef bucket_methods[]={
++    {"values",(PyCFunction)bucket_values,METH_NOARGS,"Return compact payloads"},
++    {NULL,NULL,0,NULL}
++};
++static PySequenceMethods bucket_sequence={.sq_length=bucket_len};
++static PyTypeObject BucketType={
++    PyVarObject_HEAD_INIT(NULL,0)
++    .tp_name="rebatecheck._native.ExactBucket",
++    .tp_basicsize=sizeof(ExactBucket),
++    .tp_flags=Py_TPFLAGS_DEFAULT,
++    .tp_dealloc=(destructor)bucket_dealloc,
++    .tp_as_sequence=&bucket_sequence,
++    .tp_methods=bucket_methods
++};
++static PyObject *bucket_new(void) {
++    ExactBucket *b=PyObject_New(ExactBucket,&BucketType);
++    if(!b) return NULL;
++    b->size=0;b->capacity=0;b->entries=NULL;
++    return (PyObject *)b;
++}
++static int bucket_grow(ExactBucket *b) {
++    size_t cap=b->capacity?b->capacity*2:8;
++    if(cap>65536) {
++        PyErr_SetString(PyExc_ValueError,"Too many scoped index entries");return -1;
++    }
++    KeySlot *arr=PyMem_Calloc(cap,sizeof(*arr));
++    if(!arr) {PyErr_NoMemory();return -1;}
++    size_t mask=cap-1;
++    for(size_t j=0;j<b->capacity;j++) {
++        KeySlot entry=b->entries[j];
++        if(!entry.key) continue;
++        size_t idx=(size_t)entry.hash & mask;
++        while(arr[idx].key) idx=(idx+1)&mask;
++        arr[idx]=entry;
++    }
++    PyMem_Free(b->entries);b->entries=arr;b->capacity=cap;
++    return 0;
++}
++/* A stored key is kept and equality is confirmed even on a full hash match. */
++static PyObject *bucket_access(PyObject *object,PyObject *key,PyObject *value) {
++    if(PyDict_CheckExact(object))
++        return value?PyDict_SetDefault(object,key,value):PyDict_GetItemWithError(object,key);
++    ExactBucket *b=(ExactBucket *)object;
++    Py_hash_t hash=PyObject_Hash(key);
++    if(hash==-1) return NULL;
++    if(value && (!b->capacity || 3*(b->size+1)>2*b->capacity) && bucket_grow(b)<0) return NULL;
++    if(!b->capacity) return NULL;
++    size_t mask=b->capacity-1, idx=(size_t)hash & mask;
++    for(;b->entries[idx].key;idx=(idx+1)&mask) {
++        KeySlot *slot=b->entries+idx;
++        if(slot->hash!=hash) continue;
++        if(slot->key==key) return slot->value;
++        int equal=PyObject_RichCompareBool(slot->key,key,Py_EQ);
++        if(equal<0) return NULL;
++        if(equal) return slot->value;
++    }
++    if(value) {
++        b->entries[idx]=(KeySlot){hash,Py_NewRef(key),Py_NewRef(value)};
++        b->size++;
++    }
++    return value;
++}
++static int bucket_next(PyObject *object,Py_ssize_t *pos,PyObject **key,PyObject **value) {
++    if(PyDict_CheckExact(object)) return PyDict_Next(object,pos,key,value);
++    ExactBucket *b=(ExactBucket *)object;
++    for(;*pos<(Py_ssize_t)b->capacity;) {
++        KeySlot *slot=b->entries+(*pos)++;
++        if(!slot->key) continue;
++        *key=slot->key;*value=slot->value;return 1;
++    }
++    return 0;
++}
++
+ /* Exact scoped bucket lookup. Cache hits require both owned object
+  * identities; all cache misses use full Unicode pair equality in PyDict.
+  * At most 128 dedicated groups are allocated per table; the remaining
+@@ -109,7 +207,7 @@ static PyObject *scope_bucket(PyObject *index, PyObject *supplier, PyObject *bra
+             bucket=*overflow;
+         } else if(create) {
+             int full=PyDict_Size(index)>=SCOPE_LIMIT;
+-            PyObject *fresh=PyDict_New();
++            PyObject *fresh=full?PyDict_New():bucket_new();
+             if(fresh) {
+                 bucket=PyDict_SetDefault(index,full?Py_None:pair,fresh);
+                 Py_DECREF(fresh);
+@@ -117,7 +215,7 @@ static PyObject *scope_bucket(PyObject *index, PyObject *supplier, PyObject *bra
+             }
+         }
+     }
+-    if(bucket && !PyDict_CheckExact(bucket)) {
++    if(bucket && !PyDict_CheckExact(bucket) && Py_TYPE(bucket)!=&BucketType) {
+         PyErr_SetString(PyExc_ValueError,"Invalid scoped index bucket");
+     }
+     if(PyErr_Occurred()) {Py_DECREF(pair);return NULL;}
+@@ -362,7 +460,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+             if(!key) goto fail;
+         }
+         if(streaming) {
+-            PyObject *old=bucket?PyDict_GetItemWithError(bucket,local):NULL;
++            PyObject *old=bucket?bucket_access(bucket,local,NULL):NULL;
+             if(!old) {
+                 if(PyErr_Occurred()) goto fail;
+                 key=identity(s,fields);
+@@ -400,7 +498,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         if(compact) {
+             item=payload(s,fields,amount);
+             if(!item) goto fail;
+-            PyObject *entry=PyDict_SetDefault(bucket,local,item);
++            PyObject *entry=bucket_access(bucket,local,item);
+             if(!entry) goto fail;
+             if(entry!=item) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
+         } else {
+@@ -439,11 +537,11 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         Py_ssize_t pos=0;PyObject *scope,*bucket;
+         while(PyDict_Next(prior,&pos,&scope,&bucket)) {
+             if((scope!=Py_None && (!PyTuple_CheckExact(scope) || PyTuple_GET_SIZE(scope)!=2))
+-               || !PyDict_CheckExact(bucket)) {
++               || (!PyDict_CheckExact(bucket) && Py_TYPE(bucket)!=&BucketType)) {
+                 PyErr_SetString(PyExc_ValueError,"Invalid scoped index");goto fail;
+             }
+             Py_ssize_t member=0;PyObject *k,*value;
+-            while(PyDict_Next(bucket,&member,&k,&value)) {
++            while(bucket_next(bucket,&member,&k,&value)) {
+                 if(Py_TYPE(value)!=&CompactType || Py_SIZE(value)!=s->n-s->nk-1) {
+                     PyErr_SetString(PyExc_ValueError,"Invalid prior payload");goto fail;
+                 }
+@@ -587,4 +685,4 @@ static PyMethodDef methods[]={
+     {NULL,NULL,0,NULL}
+ };
+ static struct PyModuleDef module={PyModuleDef_HEAD_INIT,"_native","Optional strict RebateCheck accelerator",-1,methods};
+-PyMODINIT_FUNC PyInit__native(void) {if(PyType_Ready(&TokenType)<0 || PyType_Ready(&CompactType)<0) return NULL; return PyModule_Create(&module);}
++PyMODINIT_FUNC PyInit__native(void) {if(PyType_Ready(&TokenType)<0 || PyType_Ready(&CompactType)<0 || PyType_Ready(&BucketType)<0) return NULL; return PyModule_Create(&module);}

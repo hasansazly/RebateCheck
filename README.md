@@ -2,17 +2,19 @@
 
 Check what you claimed, what suppliers credited and what reached your ledger. RebateCheck links each difference to the original records, even when the grand totals balance.
 
-**0.8.1** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
+**1.0.0rc2 (release candidate)** · Local browser and command line · Python 3.11+ · No runtime packages or API key · MIT
 
-[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](docs/BENCHMARK_070.md) · [Changelog](CHANGELOG.md)
+[Accounting imports](docs/ACCOUNTING_IMPORT.md) · [User guide](docs/USAGE.md) · [Benchmark results](training/DUCKDB_RESULTS.md) · [Demo walkthrough](docs/DEMO_WALKTHROUGH.md) · [Changelog](CHANGELOG.md)
 
 ![Two line discrepancies disappear inside matching $200 totals](docs/assets/offsets.svg)
 
 ## Try it locally
 
-Download and unzip the repository, or clone it with Git. Open a terminal in the folder containing this README.
+Download and unzip the source archive, or clone the repository. Open a terminal in the folder containing this README. If you already downloaded a wheel, install it with `python -m pip install PATH_TO_WHEEL.whl` and run `rebatecheck web`.
 
     python3 -m rebatecheck web
+
+On Windows, use `py -3 -m rebatecheck web` if `python3` is unavailable.
 
 Choose **Run demo** to inspect a short credit, a hold and a missing posting. Open **View source records** on any finding. Choose **Discard batch** to clear the session. Use **Run one-cent demo** to compare two copies of the same period.
 
@@ -70,8 +72,25 @@ For this command, **0** means agreement with the supplied expectations. The demo
 
 ## Evidence and reproduction
 
+On the [independent blind CSV changed-key benchmark](training/DUCKDB_RESULTS.md), the native RebateCheck candidate beat pinned single-threaded DuckDB on all seven synthetic profiles, winning all 105 timed comparisons. Median latency was 13–46% lower on the five large profiles. Results matched an independent Decimal oracle on all 127 data pairs. The benchmark measured the native Python API below, not the browser, full reports, the financial-control path, or general database workloads. The portable wheel runs without the native accelerator and does not carry the timing claim.
+
+To try the same key-only operation from Python:
+
+```python
+from rebatecheck.changes import changed_csv_keys
+from rebatecheck.inputs import read_files
+
+keys = changed_csv_keys(read_files("earlier"), None, read_files("current"), None)
+for key in sorted(keys):
+    print(key)
+```
+
+Each folder must contain `claims.csv`, `responses.csv` and `postings.csv` for the same settled period. Use the CLI or browser for source-linked reports. To check whether an installed build includes the native path, run `python -c "from rebatecheck import inputs; print(inputs._native is not None)"`. To reproduce the sealed measurements, use the original study checkout identified in the results; the historical evidence is not re-sealed for this package.
+
 | Version | Scope | Result |
 |---|---|---|
+| 0.10.0 | [Strict large-file study](docs/BENCHMARK_0100.md) | Exact agreement on 21,378 changes across 127 synthetic pairs; 5/5 large-profile speed leads vs 0.9.0, 2/7 vs Polars and 2/7 vs DuckDB. See all losses and limits. |
+| 0.9.0 | [Polars and DuckDB](docs/BENCHMARK_090.md) | All four paths matched 21,391 changes on 127 synthetic pairs. RebateCheck had the lowest total peak memory on all seven workloads. Both comparators were faster on the five large workloads. |
 | 0.8.0 | [Import development checks](docs/BUILD_PROGRESS.md#prompt-25--release-acceptance) | 14 synthetic batches containing 1,050,000 delimited rows, plus a separate workbook with 25,000 claim rows |
 | 0.7.0 | [Locked CSV comparison](docs/BENCHMARK_070.md) | 13,331 planted changes detected across 1,870 synthetic pairs with zero false alerts or misses |
 | 0.7.0 | [Timing study](docs/STUDY_070.md) | 179 of 180 paired raw CSV measurements faster than three specific pandas and SQLite workflows. Only two of five engineering targets met. The report storm missed both thresholds and tiny raw preflight slowed down. |
@@ -86,6 +105,6 @@ Use a virtual environment to install the package or run verification. The defaul
     python -m pip install .
     rebatecheck web
 
-For the full source test suite, use `python3 tools/verify.py`. To exercise the optional native backend, run `python3 tools/build_native.py` with a C compiler and repeat the suite. Run `python3 tools/import_stress.py` to repeat the delimited stress checks. The optional spreadsheet generator in `tools/excel_stress.py` requires XlsxWriter. Reproduce the sealed historical checks in isolated directories with `python3 -m benchmarks.v080.history`.
+For the full source test suite, use `python3 tools/verify.py`. To exercise the optional native backend, run `python3 tools/build_native.py` with a C compiler and repeat the suite. Run `python3 tools/import_stress.py` to repeat the delimited stress checks. The optional spreadsheet generator in `tools/excel_stress.py` requires XlsxWriter. Reproduce the sealed historical checks in isolated directories with `python3 -m benchmarks.v080.history` and `python3 -m benchmarks.v0100.history`.
 
 [Build history](docs/BUILD_PROGRESS.md) · [Earlier studies](docs/BENCHMARK_030.md) · [Contributor guide](CONTRIBUTING.md) · [License](LICENSE)

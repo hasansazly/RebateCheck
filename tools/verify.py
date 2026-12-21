@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-STAGES = 25
+STAGES = 28
 ROOT=Path(__file__).resolve().parents[1]
 
 

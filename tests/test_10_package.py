@@ -23,7 +23,8 @@ class Package(unittest.TestCase):
             conf=tomllib.load(f)
         self.assertEqual(conf['project']['dependencies'],[])
         self.assertEqual(conf['project']['scripts']['rebatecheck'],'rebatecheck.__main__:main')
-        subprocess.run(['bash','-n',ROOT/'Launch.command'],check=True)
+        if os.name != 'nt':
+            subprocess.run(['bash','-n',ROOT/'Launch.command'],check=True)
 
     def test_workflows(self):
         test=(ROOT/'.github/workflows/test.yml').read_text()
@@ -63,8 +64,9 @@ class Package(unittest.TestCase):
                 self.assertNotIn('benchmarks/external.py',z.namelist())
             venv=folder/'env'
             run(py,'-m','venv','--without-pip',venv)
-            python=venv/'bin/python'
+            scripts=venv/('Scripts' if os.name=='nt' else 'bin')
+            python=scripts/('python.exe' if os.name=='nt' else 'python')
             run(py,'-m','pip','--python',python,'install','--no-index','--no-deps',wheel)
-            result=run(venv/'bin/rebatecheck','check',ROOT/'rebatecheck/sample',code=1)
+            result=run(scripts/('rebatecheck.exe' if os.name=='nt' else 'rebatecheck'),'check',ROOT/'rebatecheck/sample',code=1)
             self.assertEqual(len(json.loads(result)['exceptions']),3)
             run(python,'-c','from rebatecheck.web import Session; s=Session(); assert "Short credit" in s.change("/demo",{"version":s.version})[1]')

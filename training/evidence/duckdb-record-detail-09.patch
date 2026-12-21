@@ -1,0 +1,117 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 5664413..6f14b84 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -7,6 +7,8 @@
+ #include <Python.h>
+ #include <stdint.h>
+ #include <stddef.h>
++#include <time.h>
++#include <stdio.h>
+ #include "_tokenizer.h"
+ 
+ typedef struct {
+@@ -214,6 +216,15 @@ static int emit(PyObject *result, PyObject *table, PyObject *action, PyObject *k
+  * The seen set still validates all duplicate identities; all changes are local
+  * until both complete inputs have passed validation.
+  */
++static uint64_t diagnostic_ns(void) {
++    struct timespec ts;
++    clock_gettime(CLOCK_MONOTONIC,&ts);
++    return (uint64_t)ts.tv_sec*UINT64_C(1000000000)+(uint64_t)ts.tv_nsec;
++}
++static void diagnostic_row(uint64_t *totals,const uint64_t *stamps) {
++    for(int i=0;i<6;i++) totals[i]+=stamps[i+1]-stamps[i];
++}
++
+ static PyObject *records(PyObject *self, PyObject *args) {
+     PyObject *source,*table,*projection,*csv_error,*iterator=NULL;
+     PyObject *prior=Py_None,*findings=Py_None,*known=Py_None,*added=NULL,*modified=NULL,*removed=NULL;
+@@ -286,7 +297,15 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         }
+         if(PyDict_SetItem(template,amount_key,Py_None)<0 || PyDict_SetItem(template,source_key,Py_None)<0) goto fail;
+     }
+-    while((row=PyIter_Next(iterator))) {
++    uint64_t diagnostic_totals[6]={0};
++    Py_ssize_t diagnostic_count=0;
++    while(1) {
++        int sample=compact && ((count & 63)==23);
++        uint64_t clocked[7];
++        if(sample) clocked[0]=diagnostic_ns();
++        row=PyIter_Next(iterator);
++        if(!row) break;
++        if(sample) clocked[1]=diagnostic_ns();
+         if(!PyList_CheckExact(row)) {
+             PyErr_SetString(PyExc_TypeError,"Native CSV reader requires lists"); goto fail;
+         }
+@@ -349,6 +368,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 }
+             } else {bad(table,count+1,"Unsupported status, expected ISSUED, HOLD or REJECTED");goto fail;}
+         } else if(!amount) {bad(table,count+1,"Use positive amounts");goto fail;}
++        if(sample) clocked[2]=diagnostic_ns();
+         PyObject *bucket=NULL;
+         if(compact) {
+             bucket=scope_bucket(streaming?prior:out,fields[0],fields[1],scope_cache,&overflow,!streaming);
+@@ -361,8 +381,10 @@ static PyObject *records(PyObject *self, PyObject *args) {
+             key=identity(s,fields);
+             if(!key) goto fail;
+         }
++        if(sample) clocked[3]=diagnostic_ns();
+         if(streaming) {
+             PyObject *old=bucket?PyDict_GetItemWithError(bucket,local):NULL;
++            if(sample) clocked[4]=diagnostic_ns();
+             if(!old) {
+                 if(PyErr_Occurred()) goto fail;
+                 key=identity(s,fields);
+@@ -395,7 +417,12 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 total_lo+=(uint64_t)amount;
+                 if(total_lo<(uint64_t)amount) total_hi++;
+             }
+-            count++;Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(local);continue;
++            if(sample) clocked[5]=diagnostic_ns();
++            count++;Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(local);
++            if(sample) {
++                clocked[6]=diagnostic_ns();diagnostic_row(diagnostic_totals,clocked);diagnostic_count++;
++            }
++            continue;
+         }
+         if(compact) {
+             item=payload(s,fields,amount);
+@@ -403,6 +430,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+             PyObject *entry=PyDict_SetDefault(bucket,local,item);
+             if(!entry) goto fail;
+             if(entry!=item) {bad(table,count+1,"repeated identifier within supplier and branch");goto fail;}
++            if(sample) clocked[5]=clocked[4]=diagnostic_ns();
+         } else {
+             money=PyLong_FromUnsignedLongLong(amount);
+             if(!money) goto fail;
+@@ -420,6 +448,9 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         }
+         count++;
+         Py_CLEAR(row);Py_CLEAR(key);Py_CLEAR(local);Py_CLEAR(money);Py_CLEAR(item);
++        if(sample) {
++            clocked[6]=diagnostic_ns();diagnostic_row(diagnostic_totals,clocked);diagnostic_count++;
++        }
+     }
+     if(PyErr_Occurred()) {
+         if(PyErr_ExceptionMatches(csv_error)) {
+@@ -435,6 +466,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         }
+         goto fail;
+     }
++    uint64_t finish_start=compact?diagnostic_ns():0;
+     if(streaming) {
+         Py_ssize_t pos=0;PyObject *scope,*bucket;
+         while(PyDict_Next(prior,&pos,&scope,&bucket)) {
+@@ -458,6 +490,11 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         out=summarize?Py_BuildValue("(nKK)",count,(unsigned long long)total_hi,(unsigned long long)total_lo):PyLong_FromSsize_t(count);
+         if(!out) goto fail;
+     }
++    if(compact) {
++        fprintf(stderr,"detail %s %s %zd %zd",streaming?"current":"reference",s->name,count,diagnostic_count);
++        for(int i=0;i<6;i++) fprintf(stderr," %llu",(unsigned long long)diagnostic_totals[i]);
++        fprintf(stderr," %llu\n",(unsigned long long)(diagnostic_ns()-finish_start));
++    }
+     goto cleanup;
+ fail:
+     Py_CLEAR(out);

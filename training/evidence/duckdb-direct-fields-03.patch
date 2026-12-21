@@ -1,0 +1,114 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 6d0b544..57d222b 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -164,7 +164,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+     PyObject *source,*table,*projection,*csv_error,*iterator=NULL;
+     PyObject *prior=Py_None,*findings=Py_None,*known=Py_None,*added=NULL,*modified=NULL,*removed=NULL;
+     PyObject *out=NULL,*ids=NULL,*template=NULL,*amount_key=NULL,*source_key=NULL;
+-    PyObject *field_names[10]={NULL};
++    PyObject *field_names[10]={NULL}, *direct_fields[10]={NULL};
+     PyObject *row=NULL,*key=NULL,*money=NULL,*item=NULL,*source_value=NULL;
+     Py_ssize_t width,max_rows,count=0;
+     int compact,kind=-1,indices[10]={0},summarize=0;
+@@ -222,11 +222,12 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         }
+         if(PyDict_SetItem(template,amount_key,Py_None)<0 || PyDict_SetItem(template,source_key,Py_None)<0) goto fail;
+     }
+-    while((row=PyIter_Next(iterator))) {
+-        if(!PyList_CheckExact(row)) {
++    while((row=streaming && token ? token_step(token,direct_fields) : PyIter_Next(iterator))) {
++        int direct=row==Py_True && token && streaming;
++        if(!direct && !PyList_CheckExact(row)) {
+             PyErr_SetString(PyExc_TypeError,"Native CSV reader requires lists"); goto fail;
+         }
+-        Py_ssize_t size=PyList_GET_SIZE(row);
++        Py_ssize_t size=direct?s->n:PyList_GET_SIZE(row);
+         if(!size) {Py_CLEAR(row);continue;}
+         if(count>=max_rows) {bad(table,count+1,"More than 25,000 records");goto fail;}
+         int projected=compact && token && token->has_valid;
+@@ -234,7 +235,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         PyObject *fields[10]={NULL};
+         unsigned long long amount=0;
+         for(int i=0;i<s->n;i++) {
+-            PyObject *v=PyList_GET_ITEM(row,projected?i:indices[i]);
++            PyObject *v=direct?direct_fields[i]:PyList_GET_ITEM(row,projected?i:indices[i]);
+             fields[i]=v;
+             if(i==s->money && projected) {
+                 if(!token->money_valid) {bad(table,count+1,"Expected unsigned USD with up to two decimals");goto fail;}
+@@ -316,6 +317,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+                 total_lo+=(uint64_t)amount;
+                 if(total_lo<(uint64_t)amount) total_hi++;
+             }
++            if(direct) token_clear_fields(direct_fields,s->n);
+             count++;Py_CLEAR(row);Py_CLEAR(key);continue;
+         }
+         if(compact) {
+@@ -372,6 +374,7 @@ static PyObject *records(PyObject *self, PyObject *args) {
+ fail:
+     Py_CLEAR(out);
+ cleanup:
++    token_clear_fields(direct_fields,s->n);
+     Py_XDECREF(row);Py_XDECREF(key);Py_XDECREF(money);Py_XDECREF(item);Py_XDECREF(source_value);
+     Py_XDECREF(added);Py_XDECREF(modified);Py_XDECREF(removed);
+     Py_XDECREF(iterator);Py_XDECREF(ids);Py_XDECREF(template);Py_XDECREF(amount_key);Py_XDECREF(source_key);
+diff --git a/rebatecheck/_tokenizer.h b/rebatecheck/_tokenizer.h
+index 5e3b56a..f3b5aea 100644
+--- a/rebatecheck/_tokenizer.h
++++ b/rebatecheck/_tokenizer.h
+@@ -100,7 +100,14 @@ static PyObject *token_delegate(TokenReader *self,Py_ssize_t start) {
+     return PyIter_Next(self->delegate);
+ }
+ 
+-static PyObject *token_next(TokenReader *self) {
++/* Internal compact consumer can take owned projected fields directly.
++ * Only that consumer receives the private True sentinel; Python iteration
++ * and authoritative fallback still return lists. */
++static void token_clear_fields(PyObject **fields, int n) {
++    for(int i=0;i<n;i++) Py_CLEAR(fields[i]);
++}
++
++static PyObject *token_step(TokenReader *self, PyObject **fields) {
+     self->has_valid=0;
+     if(self->delegate) return PyIter_Next(self->delegate);
+     Py_ssize_t start=self->pos, p=start, n=self->size;
+@@ -108,7 +115,8 @@ static PyObject *token_next(TokenReader *self) {
+     if(p>=n) return NULL;
+     int counted=self->projected && s[p]!='\r' && s[p]!='\n';
+     Py_ssize_t col=0;
+-    PyObject *row=PyList_New(counted?(self->compact?self->field_count:self->width):0);
++    int direct=fields && counted && self->compact;
++    PyObject *row=direct ? Py_NewRef(Py_True) : PyList_New(counted?(self->compact?self->field_count:self->width):0);
+     if(!row) return NULL;
+     if(s[p]=='\r' || s[p]=='\n') goto finish;
+     while(1) {
+@@ -150,7 +158,8 @@ static PyObject *token_next(TokenReader *self) {
+                            counted && col!=self->money_col ? &self->valid[col] : NULL);
+             }
+             if(!value) goto fail;
+-            if(counted) PyList_SET_ITEM(row,self->compact?self->out_index[col]:col,value);
++            if(direct) fields[self->out_index[col]]=value;
++            else if(counted) PyList_SET_ITEM(row,self->compact?self->out_index[col]:col,value);
+             else {
+                 int status=PyList_Append(row,value);
+                 Py_DECREF(value);
+@@ -170,13 +179,19 @@ finish:
+     self->has_valid=counted;
+     return row;
+ fallback:
++    if(direct) token_clear_fields(fields,self->field_count);
+     Py_DECREF(row);
+     return token_delegate(self,start);
+ fail:
++    if(direct) token_clear_fields(fields,self->field_count);
+     Py_DECREF(row);
+     return NULL;
+ }
+ 
++static PyObject *token_next(TokenReader *self) {
++    return token_step(self,NULL);
++}
++
+ static PyTypeObject TokenType={
+     PyVarObject_HEAD_INIT(NULL,0)
+     .tp_name="rebatecheck._native.TokenReader",

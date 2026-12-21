@@ -1,0 +1,28 @@
+diff --git a/rebatecheck/_tokenizer.h b/rebatecheck/_tokenizer.h
+index 5e3b56a..a864d83 100644
+--- a/rebatecheck/_tokenizer.h
++++ b/rebatecheck/_tokenizer.h
+@@ -117,7 +117,8 @@ static PyObject *token_next(TokenReader *self) {
+         if(p<n && s[p]=='"') {
+             begin=++p;
+             while(1) {
+-                while(p<n && s[p]!='"') p++;
++                const char *quote=memchr(s+p, '"', (size_t)(n-p));
++                p=quote ? (Py_ssize_t)(quote-s) : n;
+                 if(p==n) goto fallback;
+                 if(p+1<n && s[p+1]=='"') {escaped=1;p+=2;continue;}
+                 end=p++;
+@@ -126,7 +127,12 @@ static PyObject *token_next(TokenReader *self) {
+             }
+         } else {
+             begin=p;
+-            while(p<n && s[p]!=',' && s[p]!='\r' && s[p]!='\n') p++;
++            while(p<n) {
++                p+=(Py_ssize_t)strcspn(s+p,",\r\n");
++                // Bytes has a terminal NUL; embedded NUL is ordinary CSV data.
++                if(p>=n || s[p]!=0) break;
++                p++;
++            }
+             end=p;
+         }
+         // Byte length is an upper bound on decoded code points, including

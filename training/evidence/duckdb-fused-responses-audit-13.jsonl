@@ -1,0 +1,8 @@
+{"exact_response_checks": 17}
+{"profile": "tiny", "seed": "dev-duck-fused-responses-13", "index": [], "comparison": []}
+{"profile": "medium", "seed": "dev-duck-fused-responses-13", "index": [false, true, true], "comparison": [true, true]}
+{"profile": "dense", "seed": "dev-duck-fused-responses-13", "index": [true, true, true], "comparison": [true, true, true]}
+{"profile": "needle", "seed": "dev-duck-fused-responses-13", "index": [true, true, true], "comparison": [true, true, true]}
+{"profile": "mixed", "seed": "dev-duck-fused-responses-13", "index": [true, true, true], "comparison": [true, true, true]}
+{"profile": "wide", "seed": "dev-duck-fused-responses-13", "index": [true, true, true], "comparison": [true, true, true]}
+{"profile": "report_storm", "seed": "dev-duck-fused-responses-13", "index": [true, true, true], "comparison": [true, true, true]}

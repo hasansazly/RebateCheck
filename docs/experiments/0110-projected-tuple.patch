@@ -1,0 +1,53 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 6d0b544..00af0f4 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -223,18 +223,18 @@ static PyObject *records(PyObject *self, PyObject *args) {
+         if(PyDict_SetItem(template,amount_key,Py_None)<0 || PyDict_SetItem(template,source_key,Py_None)<0) goto fail;
+     }
+     while((row=PyIter_Next(iterator))) {
+-        if(!PyList_CheckExact(row)) {
+-            PyErr_SetString(PyExc_TypeError,"Native CSV reader requires lists"); goto fail;
++        int projected=compact && token && token->has_valid;
++        if(projected ? !PyTuple_CheckExact(row) : !PyList_CheckExact(row)) {
++            PyErr_SetString(PyExc_TypeError,"Native CSV reader requires lists or its own compact rows"); goto fail;
+         }
+-        Py_ssize_t size=PyList_GET_SIZE(row);
++        Py_ssize_t size=projected?PyTuple_GET_SIZE(row):PyList_GET_SIZE(row);
+         if(!size) {Py_CLEAR(row);continue;}
+         if(count>=max_rows) {bad(table,count+1,"More than 25,000 records");goto fail;}
+-        int projected=compact && token && token->has_valid;
+         if(size!=(projected?s->n:width)) {bad(table,count+1,"Column count differs from header");goto fail;}
+         PyObject *fields[10]={NULL};
+         unsigned long long amount=0;
+         for(int i=0;i<s->n;i++) {
+-            PyObject *v=PyList_GET_ITEM(row,projected?i:indices[i]);
++            PyObject *v=projected?PyTuple_GET_ITEM(row,i):PyList_GET_ITEM(row,indices[i]);
+             fields[i]=v;
+             if(i==s->money && projected) {
+                 if(!token->money_valid) {bad(table,count+1,"Expected unsigned USD with up to two decimals");goto fail;}
+diff --git a/rebatecheck/_tokenizer.h b/rebatecheck/_tokenizer.h
+index 2f1a94b..3b3ed74 100644
+--- a/rebatecheck/_tokenizer.h
++++ b/rebatecheck/_tokenizer.h
+@@ -109,7 +109,9 @@ static PyObject *token_next(TokenReader *self) {
+     if(p>=n) return NULL;
+     int counted=self->projected && s[p]!='\r' && s[p]!='\n';
+     Py_ssize_t col=0;
+-    PyObject *row=PyList_New(counted?(self->compact?self->field_count:self->width):0);
++    /* Compact projected rows are private to records(); one tuple allocation. */
++    int packed=counted && self->compact;
++    PyObject *row=packed?PyTuple_New(self->field_count):PyList_New(counted?self->width:0);
+     if(!row) return NULL;
+     if(s[p]=='\r' || s[p]=='\n') goto finish;
+     while(1) {
+@@ -151,7 +153,8 @@ static PyObject *token_next(TokenReader *self) {
+                            counted && col!=self->money_col ? &self->valid[col] : NULL);
+             }
+             if(!value) goto fail;
+-            if(counted) PyList_SET_ITEM(row,self->compact?self->out_index[col]:col,value);
++            if(packed) PyTuple_SET_ITEM(row,self->out_index[col],value);
++            else if(counted) PyList_SET_ITEM(row,col,value);
+             else {
+                 int status=PyList_Append(row,value);
+                 Py_DECREF(value);

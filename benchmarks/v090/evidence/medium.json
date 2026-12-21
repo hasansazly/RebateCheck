@@ -1,0 +1,155 @@
+{
+  "case": {
+    "records": 24064,
+    "changes": 187,
+    "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a",
+    "inputs": [
+      "6c68c0bd1c670e919b40abe36595a67ea3be40612d18bc10cbb859aad0359893",
+      "876235a40ab26c61594196db57a5047c27fa131a92e1f341c478cbdeff8867b8",
+      "f63db97517d25612c178f0ea8f647b152a0b25469b5f7bb6d117c3150bac4c53",
+      "3b6a6b7bb6c3dea699e70ece9a50787b43e6c45516b244657d12358d582d6403",
+      "1270fb87f297f1ee155aa5dfcfebb6209751e8687a0bb8cfffe0fe388b3d54c7",
+      "3a3423f0fbae56674a8ca3a5bb9421f515d78e1ee2846dfa6d7cd6603bdffcd7"
+    ],
+    "size_bytes": 1155592
+  },
+  "rounds": [
+    {
+      "RebateCheck": 38010138,
+      "Polars": 35967536,
+      "DuckDB": 45277622
+    },
+    {
+      "Polars": 30603983,
+      "DuckDB": 42007718,
+      "RebateCheck": 37883725
+    },
+    {
+      "DuckDB": 42208030,
+      "RebateCheck": 27298281,
+      "Polars": 32682846
+    },
+    {
+      "RebateCheck": 25840774,
+      "Polars": 27890060,
+      "DuckDB": 42029066
+    },
+    {
+      "Polars": 28086548,
+      "DuckDB": 38795754,
+      "RebateCheck": 29410656
+    },
+    {
+      "DuckDB": 29727646,
+      "RebateCheck": 30037782,
+      "Polars": 42299452
+    },
+    {
+      "RebateCheck": 28539884,
+      "Polars": 29033357,
+      "DuckDB": 51484963
+    },
+    {
+      "Polars": 26887904,
+      "DuckDB": 45266355,
+      "RebateCheck": 38917442
+    },
+    {
+      "DuckDB": 53582648,
+      "RebateCheck": 41251909,
+      "Polars": 65487391
+    },
+    {
+      "RebateCheck": 37566589,
+      "Polars": 29237734,
+      "DuckDB": 45189099
+    },
+    {
+      "Polars": 27524377,
+      "DuckDB": 37235002,
+      "RebateCheck": 35619847
+    },
+    {
+      "DuckDB": 40736086,
+      "RebateCheck": 25334392,
+      "Polars": 31111731
+    },
+    {
+      "RebateCheck": 22303202,
+      "Polars": 32841004,
+      "DuckDB": 38221400
+    },
+    {
+      "Polars": 34178817,
+      "DuckDB": 41232478,
+      "RebateCheck": 32100001
+    },
+    {
+      "DuckDB": 30527425,
+      "RebateCheck": 30080941,
+      "Polars": 34735926
+    }
+  ],
+  "probes": [
+    {
+      "RebateCheck": {
+        "base": 14332,
+        "peak": 18960,
+        "increase": 4628,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      },
+      "Polars": {
+        "base": 62772,
+        "peak": 101404,
+        "increase": 38632,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      },
+      "DuckDB": {
+        "base": 82076,
+        "peak": 93660,
+        "increase": 11584,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      }
+    },
+    {
+      "Polars": {
+        "base": 62772,
+        "peak": 101408,
+        "increase": 38636,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      },
+      "DuckDB": {
+        "base": 82080,
+        "peak": 93620,
+        "increase": 11540,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      },
+      "RebateCheck": {
+        "base": 14332,
+        "peak": 18960,
+        "increase": 4628,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      }
+    },
+    {
+      "DuckDB": {
+        "base": 82076,
+        "peak": 93648,
+        "increase": 11572,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      },
+      "RebateCheck": {
+        "base": 14328,
+        "peak": 18960,
+        "increase": 4632,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      },
+      "Polars": {
+        "base": 62780,
+        "peak": 101260,
+        "increase": 38480,
+        "digest": "77f4a1c512642f5d4d80b9ea5a810e23517cf4a3ec95777d353557cf0707801a"
+      }
+    }
+  ]
+}

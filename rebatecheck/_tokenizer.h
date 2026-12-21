@@ -7,6 +7,7 @@
 #include <string.h>
 #define TOKEN_CACHE 2048
 static int text_ok(PyObject *v, int optional);
+static int raw_amount_cents(const unsigned char *p, Py_ssize_t n, unsigned long long *result);
 typedef struct {
     const char *start;
     Py_ssize_t length;
@@ -20,6 +21,9 @@ typedef struct {
     Py_ssize_t size, pos, limit;
     TokenEntry *cache;
     int projected, width, money_col, has_valid;
+    int compact, field_count, money_valid;
+    unsigned long long money_amount;
+    int out_index[80];
     unsigned char project[80];
     int valid[80];
 } TokenReader;
@@ -104,7 +108,7 @@ static PyObject *token_next(TokenReader *self) {
     if(p>=n) return NULL;
     int counted=self->projected && s[p]!='\r' && s[p]!='\n';
     Py_ssize_t col=0;
-    PyObject *row=PyList_New(counted?self->width:0);
+    PyObject *row=PyList_New(counted?(self->compact?self->field_count:self->width):0);
     if(!row) return NULL;
     if(s[p]=='\r' || s[p]=='\n') goto finish;
     while(1) {
@@ -132,15 +136,26 @@ static PyObject *token_next(TokenReader *self) {
         // source mapping have been validated. Ignored cells still undergo
         // structural and field-size checks, but need no Unicode allocation.
         if(counted && col>=self->width) goto fallback;
-        PyObject *value=(self->projected && (col>=80 || !self->project[col])) ?
-                        Py_NewRef(Py_None) : token_value(self,s+begin,end-begin,escaped,
-                            counted && col!=self->money_col ? &self->valid[col] : NULL);
-        if(!value) goto fail;
-        if(counted) PyList_SET_ITEM(row,col,value);
-        else {
-            int status=PyList_Append(row,value);
-            Py_DECREF(value);
-            if(status<0) goto fail;
+        if(counted && self->compact && !self->project[col]) {
+            // Omit unrequested values only after checking grammar and field limit.
+        } else {
+            PyObject *value;
+            if(counted && self->compact && col==self->money_col) {
+                self->money_valid=!escaped && raw_amount_cents(
+                    (const unsigned char*)(s+begin),end-begin,&self->money_amount);
+                value=Py_NewRef(Py_None);
+            } else {
+                value=(self->projected && (col>=80 || !self->project[col])) ?
+                       Py_NewRef(Py_None) : token_value(self,s+begin,end-begin,escaped,
+                           counted && col!=self->money_col ? &self->valid[col] : NULL);
+            }
+            if(!value) goto fail;
+            if(counted) PyList_SET_ITEM(row,self->compact?self->out_index[col]:col,value);
+            else {
+                int status=PyList_Append(row,value);
+                Py_DECREF(value);
+                if(status<0) goto fail;
+            }
         }
         col++;
         if(p>=n || s[p]!=',') break;
@@ -184,6 +199,7 @@ static PyObject *tokenize(PyObject *self,PyObject *args) {
     reader->blob=Py_NewRef(blob);reader->fallback=Py_NewRef(fallback);
     reader->delegate=NULL;reader->data=PyBytes_AS_STRING(blob);
     reader->size=PyBytes_GET_SIZE(blob);reader->pos=0;reader->limit=limit;
+    reader->compact=0;reader->field_count=0;reader->money_valid=0;reader->money_amount=0;
     reader->projected=0;reader->width=0;reader->money_col=-1;reader->has_valid=0;memset(reader->project,0,sizeof(reader->project));
     reader->cache=PyMem_Calloc(TOKEN_CACHE,sizeof(TokenEntry));
     if(!reader->cache) {Py_DECREF(reader);return PyErr_NoMemory();}

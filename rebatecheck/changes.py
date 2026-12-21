@@ -1,4 +1,5 @@
 """Record-level comparison of two validated exports from the same period."""
+import csv
 from operator import itemgetter
 
 from . import inputs
@@ -59,10 +60,29 @@ def changed_csv_keys(reference_raw, reference_mapping, current_raw, current_mapp
         return changed_keys(inputs.parse(reference_raw, reference_mapping, controls=reference_controls),
                             inputs.parse(current_raw, current_mapping, controls=controls))
     known = {}
-    old = inputs._parse_indexes(reference_raw, reference_mapping, reference_controls, known=known)
-    # Always stream the current export; when independent controls are
-    # present, retain row counts and exact aggregate cents, not a second
-    # set of row payloads. The reference controls were already verified.
+    # Only reuse exact built-in bytes, ordinary dictionaries and default
+    # mappings. Equals after parsing is not sufficient to bypass a second parse.
+    reuse_possible = (reference_mapping is None and current_mapping is None
+                      and type(reference_raw) is dict and type(current_raw) is dict
+                      and csv.field_size_limit() == 131072)
+    post_spans = ()
+    if (reference_controls is None and controls is None
+            and type(reference_raw) is dict and type(current_raw) is dict):
+        post_spans = tuple(t for t in FIELDS
+                           if type(reference_raw.get(t)) is bytes
+                           and type(current_raw.get(t)) is bytes
+                           and len(current_raw[t]) >= 131072
+                           and (not reuse_possible or reference_raw[t] != current_raw[t]))
+    old = inputs._parse_indexes(reference_raw, reference_mapping, reference_controls,
+                                known=known, post_spans=post_spans)
+    # Stream changed bytes. For identical tables, verify current controls
+    # independently against the already verified record index.
     result = set()
-    inputs._parse_indexes(current_raw, current_mapping, controls, prior=old.rows, findings=result, known=known)
+    reuse = {}
+    if reuse_possible and csv.field_size_limit() == 131072:
+        reuse = {t: old.hashes[t + ".csv"] for t in FIELDS
+                 if type(reference_raw[t]) is bytes and type(current_raw.get(t)) is bytes
+                 and reference_raw[t] == current_raw[t]}
+    inputs._parse_indexes(current_raw, current_mapping, controls, prior=old.rows,
+                          findings=result, known=known, reuse=reuse, post_spans=post_spans)
     return result

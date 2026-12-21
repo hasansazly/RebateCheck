@@ -1,0 +1,90 @@
+{
+  "index": "f14ca2b569dade704cb62c03211d5e3d5ad7c4494f5a5d7170c1c4bace6d27a8",
+  "start": "c9979607c73b1d3d838ef93dbda51962c5cf9a9966a0aad4051043314a367418",
+  "rc": "9217663f6630cf9fb5b9a792d1ff934b3fd6f0a2d929c7293618bcbd7dfe62d4",
+  "result": {
+    "total_clear_wins": 7,
+    "large_clear_wins": 5,
+    "rc_memory_pass": true,
+    "qualified": true,
+    "profiles": {
+      "tiny": {
+        "rc_kib": {
+          "base": 12760,
+          "peak": 12800,
+          "increase": 40
+        },
+        "candidate_peak_kib": 12808,
+        "candidate_incremental_kib": 40,
+        "candidate_vs_rc_peak": "unclear",
+        "duckdb_speed": "win"
+      },
+      "medium": {
+        "rc_kib": {
+          "base": 13776,
+          "peak": 17492,
+          "increase": 3716
+        },
+        "candidate_peak_kib": 16952,
+        "candidate_incremental_kib": 3160,
+        "candidate_vs_rc_peak": "unclear",
+        "duckdb_speed": "win"
+      },
+      "dense": {
+        "rc_kib": {
+          "base": 19664,
+          "peak": 47768,
+          "increase": 28104
+        },
+        "candidate_peak_kib": 33828,
+        "candidate_incremental_kib": 14152,
+        "candidate_vs_rc_peak": "win",
+        "duckdb_speed": "win"
+      },
+      "needle": {
+        "rc_kib": {
+          "base": 20512,
+          "peak": 45948,
+          "increase": 25436
+        },
+        "candidate_peak_kib": 35044,
+        "candidate_incremental_kib": 14520,
+        "candidate_vs_rc_peak": "win",
+        "duckdb_speed": "win"
+      },
+      "mixed": {
+        "rc_kib": {
+          "base": 20908,
+          "peak": 50804,
+          "increase": 29900
+        },
+        "candidate_peak_kib": 37488,
+        "candidate_incremental_kib": 16568,
+        "candidate_vs_rc_peak": "win",
+        "duckdb_speed": "win"
+      },
+      "wide": {
+        "rc_kib": {
+          "base": 33800,
+          "peak": 73552,
+          "increase": 39752
+        },
+        "candidate_peak_kib": 61640,
+        "candidate_incremental_kib": 27828,
+        "candidate_vs_rc_peak": "win",
+        "duckdb_speed": "win"
+      },
+      "report_storm": {
+        "rc_kib": {
+          "base": 18440,
+          "peak": 40696,
+          "increase": 22256
+        },
+        "candidate_peak_kib": 31796,
+        "candidate_incremental_kib": 13348,
+        "candidate_vs_rc_peak": "win",
+        "duckdb_speed": "win"
+      }
+    }
+  }
+}

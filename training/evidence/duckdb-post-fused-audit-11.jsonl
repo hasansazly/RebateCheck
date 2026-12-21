@@ -1,0 +1,8 @@
+{"exact_result_and_fallback_checks": 10}
+{"profile": "tiny", "seed": "dev-duck-fused-post-11", "index": [], "comparison": []}
+{"profile": "medium", "seed": "dev-duck-fused-post-11", "index": [false], "comparison": []}
+{"profile": "dense", "seed": "dev-duck-fused-post-11", "index": [false], "comparison": []}
+{"profile": "needle", "seed": "dev-duck-fused-post-11", "index": [true], "comparison": [true]}
+{"profile": "mixed", "seed": "dev-duck-fused-post-11", "index": [false], "comparison": []}
+{"profile": "wide", "seed": "dev-duck-fused-post-11", "index": [false], "comparison": []}
+{"profile": "report_storm", "seed": "dev-duck-fused-post-11", "index": [true], "comparison": [true]}

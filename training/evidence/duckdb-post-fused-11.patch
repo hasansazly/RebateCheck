@@ -1,0 +1,398 @@
+diff --git a/rebatecheck/_native.c b/rebatecheck/_native.c
+index 5664413..d4048d6 100644
+--- a/rebatecheck/_native.c
++++ b/rebatecheck/_native.c
+@@ -76,6 +76,9 @@ static int raw_amount_cents(const unsigned char *p, Py_ssize_t n, unsigned long
+     return 1;
+ }
+ 
++#include "_post_span.h"
++#include "_post_match.h"
++
+ static int amount_cents(PyObject *v, unsigned long long *result) {
+     return PyUnicode_IS_ASCII(v) && raw_amount_cents(PyUnicode_1BYTE_DATA(v),PyUnicode_GET_LENGTH(v),result);
+ }
+@@ -581,6 +584,9 @@ cleanup:
+ 
+ static PyMethodDef methods[]={
+     {"tokenize",tokenize,METH_VARARGS,"Bounded streaming CSV tokenizer"},
++    {"_post_span_probe",post_span_probe,METH_VARARGS,"Development-only projected posting span probe"},
++    {"_posting_index",post_index,METH_VARARGS,"Experimental native posting index"},
++    {"_posting_compare",post_compare,METH_VARARGS,"Experimental native posting comparison"},
+     {"records",records,METH_VARARGS,"Validate CSV rows into evidence or compact key maps"},
+     {"indexed_diff",indexed_diff,METH_VARARGS,"Compare validated key maps"},
+     {"table_differences",table_differences,METH_VARARGS,"Match rows while preserving complete evidence"},
+diff --git a/rebatecheck/changes.py b/rebatecheck/changes.py
+index 8b007b7..9b89969 100644
+--- a/rebatecheck/changes.py
++++ b/rebatecheck/changes.py
+@@ -65,7 +65,14 @@ def changed_csv_keys(reference_raw, reference_mapping, current_raw, current_mapp
+     reuse_possible = (reference_mapping is None and current_mapping is None
+                       and type(reference_raw) is dict and type(current_raw) is dict
+                       and csv.field_size_limit() == 131072)
+-    old = inputs._parse_indexes(reference_raw, reference_mapping, reference_controls, known=known)
++    post_spans = (reference_controls is None and controls is None
++                  and type(reference_raw) is dict and type(current_raw) is dict
++                  and type(reference_raw.get("postings")) is bytes
++                  and type(current_raw.get("postings")) is bytes
++                  and len(current_raw["postings"]) >= 131072
++                  and (not reuse_possible or reference_raw["postings"] != current_raw["postings"]))
++    old = inputs._parse_indexes(reference_raw, reference_mapping, reference_controls,
++                                known=known, post_spans=post_spans)
+     # Stream changed bytes. For identical tables, verify current controls
+     # independently against the already verified record index.
+     result = set()
+@@ -75,5 +82,5 @@ def changed_csv_keys(reference_raw, reference_mapping, current_raw, current_mapp
+                  if type(reference_raw[t]) is bytes and type(current_raw.get(t)) is bytes
+                  and reference_raw[t] == current_raw[t]}
+     inputs._parse_indexes(current_raw, current_mapping, controls, prior=old.rows,
+-                          findings=result, known=known, reuse=reuse)
++                          findings=result, known=known, reuse=reuse, post_spans=post_spans)
+     return result
+diff --git a/rebatecheck/inputs.py b/rebatecheck/inputs.py
+index dd6f38e..c6d7f30 100644
+--- a/rebatecheck/inputs.py
++++ b/rebatecheck/inputs.py
+@@ -253,14 +253,14 @@ def parse_memos(raw, mapping=None, *, controls=None):
+     return _parse(raw, MEMO_TABLES, mapping, controls)
+ 
+ 
+-def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None, reuse=None):
++def _parse_indexes(raw, mapping, controls, *, prior=None, findings=None, known=None, reuse=None, post_spans=False):
+     """Internal strictly validated compact representation for key-only preflight."""
+     if _native is None:
+         raise RuntimeError("Native accelerator is unavailable")
+-    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known, reuse=reuse)
++    return _parse(raw, FIELDS, mapping, controls, compact=True, prior=prior, findings=findings, known=known, reuse=reuse, post_spans=post_spans)
+ 
+ 
+-def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None, reuse=None):
++def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings=None, known=None, reuse=None, post_spans=False):
+     if set(raw) != set(names):
+         raise ValueError("Provide these input tables: " + ", ".join(names))
+     if mapping is not None and (not isinstance(mapping, dict) or set(mapping) != set(names)):
+@@ -300,7 +300,27 @@ def _parse(raw, names, mapping, controls, *, compact=False, prior=None, findings
+         select = None if ordered else itemgetter(*fields.values())
+         hashes[table + ".csv"] = hashlib.sha256(blob).hexdigest()
+         if _native is not None:
+-            tables[table] = _native.records(source, table, len(head), tuple(fields.values()),
++            columns_at = tuple(fields.values())
++            if post_spans and table == "postings":
++                if prior is None:
++                    index = _native._posting_index(source, len(head), columns_at)
++                    if index is not None:
++                        tables[table] = (index, source, len(head), columns_at)
++                        continue
++                elif type(prior[table]) is tuple:
++                    index, old_source, old_width, old_columns = prior[table]
++                    trial = _native._posting_compare(source, len(head), columns_at, index)
++                    del index
++                    if trial is not None:
++                        tables[table], posting_findings = trial
++                        findings.update(posting_findings)
++                        del prior[table]
++                        continue
++                    del prior[table]
++                    prior[table] = _native.records(old_source, table, old_width,
++                                                   old_columns, MAX_ROWS, csv.Error, True,
++                                                   None, None, known, False)
++            tables[table] = _native.records(source, table, len(head), columns_at,
+                                              MAX_ROWS, csv.Error, compact,
+                                              prior[table] if prior is not None else None, findings, known, summarized)
+             if prior is not None:
+diff --git a/rebatecheck/_post_span.h b/rebatecheck/_post_span.h
+new file mode 100644
+index 0000000..95107ba
+--- /dev/null
++++ b/rebatecheck/_post_span.h
+@@ -0,0 +1,124 @@
++/* Development-only projected span probe for posting records.
++ * The caller owns the immutable, UTF-8-checked blob and supplies a validated
++ * projection. Refusal consumes nothing: rerun the authoritative parser from
++ * the initial offset, preserving CSV/field-limit/error precedence.
++ */
++typedef struct { const char *text; Py_ssize_t size; } PostCell;
++typedef struct {
++    PostCell cells[4];
++    unsigned long long cents;
++    Py_ssize_t next;
++} PostSpan;
++
++/* UTF-8 scalar walk without materialization. Decline out-of-range text,
++ * boundary whitespace, C0/C1 and surrogate code points, as text_ok does. */
++static int post_text(const char *s, Py_ssize_t n) {
++    if(!n || n>4096) return 0;
++    Py_ssize_t p=0, logical=0;
++    while(p<n) {
++        unsigned char first=(unsigned char)s[p++];
++        Py_UCS4 ch=first;
++        if(first>=128) {
++            int count;
++            Py_UCS4 min;
++            if(first>=194 && first<=223) {count=1;ch=first&31u;min=128;}
++            else if(first>=224 && first<=239) {count=2;ch=first&15u;min=2048;}
++            else if(first>=240 && first<=244) {count=3;ch=first&7u;min=65536;}
++            else return 0;
++            if(n-p<count) return 0;
++            for(int j=0;j<count;j++) {
++                unsigned char next=(unsigned char)s[p++];
++                if((next&192u)!=128u) return 0;
++                ch=(ch<<6)|(next&63u);
++            }
++            if(ch<min || ch>0x10ffff || (ch>=0xd800 && ch<=0xdfff)) return 0;
++        }
++        if(ch<32 || (ch>=127 && ch<=159) || ++logical>1024) return 0;
++        if((logical==1 || p==n) && Py_UNICODE_ISSPACE(ch)) return 0;
++    }
++    return 1;
++}
++
++static int post_span(const char *s, Py_ssize_t n, Py_ssize_t start,
++                     Py_ssize_t limit, int width, const int *projection, PostSpan *out) {
++    PostSpan row;
++    Py_ssize_t p=start;
++    if(p>=n || s[p]=='\r' || s[p]=='\n') return 0;
++    for(int col=0;col<width;col++) {
++        int quoted=p<n && s[p]=='"', escaped=0;
++        Py_ssize_t begin=p+quoted, end;
++        p=begin;
++        if(quoted) {
++            while(1) {
++                while(p<n && s[p]!='"') p++;
++                if(p==n) return 0;
++                if(p+1<n && s[p+1]=='"') {escaped=1;p+=2;continue;}
++                end=p++;
++                if(p<n && s[p]!=',' && s[p]!='\r' && s[p]!='\n') return 0;
++                break;
++            }
++        } else {
++            while(p<n && s[p]!=',' && s[p]!='\r' && s[p]!='\n') p++;
++            end=p;
++        }
++        Py_ssize_t len=end-begin;
++        if(len>limit) return 0;
++        int i=projection[col];
++        if(i>=0 && escaped) return 0;
++        if(i==4) {
++            if(!raw_amount_cents((const unsigned char*)s+begin,len,&row.cents) ||
++               !row.cents) return 0;
++        } else if(i>=0) {
++            if(!post_text(s+begin,len)) return 0;
++            row.cells[i]=(PostCell){s+begin,len};
++        }
++        if(col+1<width) {
++            if(p>=n || s[p++]!=',') return 0;
++        } else if(p<n && s[p]!= '\r' && s[p]!='\n') return 0;
++    }
++    if(p<n && s[p++]=='\r' && p<n && s[p]=='\n') p++;
++    row.next=p;
++    *out=row;  /* The only mutation is publishing a fully accepted row. */
++    return 1;
++}
++
++/* Tooling only: serialize the accepted prefix AFTER each successful scan.
++ * A future fast matcher would consume the spans directly while the blob
++ * remains alive. Returned tuples here are just an audit interface.
++ */
++static PyObject *post_span_probe(PyObject *self, PyObject *args) {
++    PyObject *blob,*map;
++    Py_ssize_t start,limit;
++    int width;
++    if(!PyArg_ParseTuple(args,"O!nniO!",&PyBytes_Type,&blob,&start,&limit,&width,
++                        &PyTuple_Type,&map)) return NULL;
++    Py_ssize_t n=PyBytes_GET_SIZE(blob);
++    if(start<0 || start>n || limit<1 || width<5 || width>80 ||
++       PyTuple_GET_SIZE(map)!=5) goto invalid;
++    int projection[80];
++    for(int j=0;j<width;j++) projection[j]=-1;
++    for(int i=0;i<5;i++) {
++        Py_ssize_t col=PyLong_AsSsize_t(PyTuple_GET_ITEM(map,i));
++        if(PyErr_Occurred()) return NULL;
++        if(col<0 || col>=width || projection[col]>=0) goto invalid;
++        projection[col]=i;
++    }
++    const char *s=PyBytes_AS_STRING(blob);
++    PyObject *rows=PyList_New(0);
++    if(!rows) return NULL;
++    PostSpan row;
++    while(post_span(s,n,start,limit,width,projection,&row)) {
++        PyObject *record=Py_BuildValue("(s#s#s#s#K)",
++            row.cells[0].text,row.cells[0].size,row.cells[1].text,row.cells[1].size,
++            row.cells[2].text,row.cells[2].size,row.cells[3].text,row.cells[3].size,row.cents);
++        if(!record || PyList_Append(rows,record)<0) {
++            Py_XDECREF(record);Py_DECREF(rows);return NULL;
++        }
++        Py_DECREF(record);
++        start=row.next;
++    }
++    return Py_BuildValue("(nN)",start,rows);
++invalid:
++    PyErr_SetString(PyExc_ValueError,"Invalid span probe configuration");
++    return NULL;
++}
+diff --git a/rebatecheck/_post_match.h b/rebatecheck/_post_match.h
+new file mode 100644
+index 0000000..bfa13c7
+--- /dev/null
++++ b/rebatecheck/_post_match.h
+@@ -0,0 +1,160 @@
++/* Disposable experiment, only for validated no-control posting tables.
++ * Blob ownership is via the Capsule's dedicated reference. All speculative
++ * scans leave the TokenReader unchanged. Refusal discards every tentative
++ * finding and the caller starts the original path at its untouched cursor.
++ */
++#define PM_ROWS 25000u
++#define PM_SLOTS 65536u
++#define PM_LIMIT 64u
++#define PM_CAP "rebatecheck.posting_spans"
++typedef struct {
++    PostSpan fields;
++    uint64_t hash;
++    unsigned char seen;
++} PostEntry;
++typedef struct {
++    PostEntry *rows;
++    uint32_t *slots;
++    uint32_t count, capacity;
++    PyObject *blob;
++} PostMap;
++
++static void pm_free(PostMap *m) {
++    if(!m) return;
++    PyMem_Free(m->rows);PyMem_Free(m->slots);
++    Py_XDECREF(m->blob);PyMem_Free(m);
++}
++static void pm_dealloc(PyObject *ob) {pm_free(PyCapsule_GetPointer(ob,PM_CAP));}
++static uint64_t pm_hash(const PostSpan *row) {
++    /* Ordinary routing only. Full field boundaries and bytes checked on
++     * collisions. Long probe chains give up to the bounded original path. */
++    uint64_t h=UINT64_C(14695981039346656037);
++    for(int i=0;i<4;i++) if(i!=2) {
++        const PostCell *c=&row->cells[i];
++        h=(h^(uint64_t)c->size)*UINT64_C(1099511628211);
++        for(Py_ssize_t j=0;j<c->size;j++)
++            h=(h^(unsigned char)c->text[j])*UINT64_C(1099511628211);
++    }
++    return h ^ (h>>32);
++}
++static int pm_eq(PostCell a, PostCell b) {
++    return a.size==b.size && memcmp(a.text,b.text,(size_t)a.size)==0;
++}
++static int pm_slot(const PostMap *m, const PostSpan *row, uint64_t hash) {
++    unsigned slot=(unsigned)hash&(PM_SLOTS-1u);
++    for(unsigned i=0;i<PM_LIMIT;i++,slot=(slot+1u)&(PM_SLOTS-1u)) {
++        uint32_t index=m->slots[slot];
++        if(!index) return (int)slot;
++        const PostEntry *x=&m->rows[index-1u];
++        if(x->hash==hash && pm_eq(x->fields.cells[3],row->cells[3]) &&
++           pm_eq(x->fields.cells[0],row->cells[0]) && pm_eq(x->fields.cells[1],row->cells[1]))
++            return (int)slot;
++    }
++    return -1;
++}
++static int pm_layout(PyObject *source, PyObject *map, int width, int *projection) {
++    if(Py_TYPE(source)!=&TokenType || ((TokenReader*)source)->delegate ||
++       ((TokenReader*)source)->size<131072 || width<5 || width>80 ||
++       PyTuple_GET_SIZE(map)!=5) return 0;
++    for(int j=0;j<width;j++) projection[j]=-1;
++    for(int i=0;i<5;i++) {
++        Py_ssize_t col=PyLong_AsSsize_t(PyTuple_GET_ITEM(map,i));
++        if(col<0 || col>=width || PyErr_Occurred() || projection[col]>=0) return 0;
++        projection[col]=i;
++    }
++    return 1;
++}
++static PyObject *post_index(PyObject *self,PyObject *args) {
++    PyObject *source,*map;
++    int width, projection[80];
++    if(!PyArg_ParseTuple(args,"OiO!",&source,&width,&PyTuple_Type,&map)) return NULL;
++    if(!pm_layout(source,map,width,projection)) {
++        if(PyErr_Occurred()) return NULL;
++        Py_RETURN_NONE;
++    }
++    TokenReader *r=(TokenReader*)source;
++    PostMap *m=PyMem_Calloc(1,sizeof(*m));
++    if(!m) return PyErr_NoMemory();
++    m->blob=Py_NewRef(r->blob);
++    m->slots=PyMem_Calloc(PM_SLOTS,sizeof(*m->slots));
++    if(!m->slots) {pm_free(m);return PyErr_NoMemory();}
++    for(Py_ssize_t p=r->pos;p<r->size;) {
++        PostSpan row;
++        if(m->count>=PM_ROWS || !post_span(r->data,r->size,p,r->limit,width,projection,&row)) goto decline;
++        const uint64_t hash=pm_hash(&row);
++        const int slot=pm_slot(m,&row,hash);
++        if(slot<0 || m->slots[slot]) goto decline;
++        if(m->count==m->capacity) {
++            uint32_t capacity=m->capacity?m->capacity*2u:1024u;
++            if(capacity>PM_ROWS) capacity=PM_ROWS;
++            PostEntry *rows=PyMem_Realloc(m->rows,sizeof(*rows)*capacity);
++            if(!rows) {pm_free(m);return PyErr_NoMemory();}
++            m->rows=rows;m->capacity=capacity;
++        }
++        m->rows[m->count]=(PostEntry){row,hash,0};
++        m->slots[slot]=++m->count;
++        p=row.next;
++    }
++    PyObject *capsule=PyCapsule_New(m,PM_CAP,pm_dealloc);
++    if(!capsule) pm_free(m);
++    return capsule;
++decline:
++    pm_free(m);
++    Py_RETURN_NONE;
++}
++static int pm_emit(PyObject *findings,const char *action,const PostSpan *p) {
++    PyObject *change=Py_BuildValue("(sss#s#s#)","postings",action,
++        p->cells[0].text,p->cells[0].size,p->cells[1].text,p->cells[1].size,
++        p->cells[3].text,p->cells[3].size);
++    if(!change) return -1;
++    Py_ssize_t before=PySet_GET_SIZE(findings);
++    int rc=PySet_Add(findings,change);
++    Py_DECREF(change);
++    return rc<0?-1:PySet_GET_SIZE(findings)!=before;
++}
++static PyObject *post_compare(PyObject *self,PyObject *args) {
++    PyObject *source,*map,*capsule;
++    int width, projection[80];
++    if(!PyArg_ParseTuple(args,"OiO!O",&source,&width,&PyTuple_Type,&map,&capsule)) return NULL;
++    if(!pm_layout(source,map,width,projection)) {
++        if(PyErr_Occurred()) return NULL;
++        Py_RETURN_NONE;
++    }
++    PostMap *m=PyCapsule_GetPointer(capsule,PM_CAP);
++    if(!m) return NULL;
++    TokenReader *r=(TokenReader*)source;
++    PyObject *found=PySet_New(NULL);
++    if(!found) return NULL;
++    unsigned count=0, seen=0;
++    /* Also resets if this private diagnostic calls compare twice. */
++    for(uint32_t j=0;j<m->count;j++) m->rows[j].seen=0;
++    for(Py_ssize_t p=r->pos;p<r->size;) {
++        PostSpan row;
++        if(count++>=PM_ROWS || !post_span(r->data,r->size,p,r->limit,width,projection,&row)) goto decline;
++        int slot=pm_slot(m,&row,pm_hash(&row));
++        if(slot<0) goto decline;
++        uint32_t index=m->slots[slot];
++        if(!index) {
++            int rc=pm_emit(found,"added",&row);
++            if(rc<0) goto fail;
++            if(!rc) goto decline;
++        } else {
++            PostEntry *old=&m->rows[index-1u];
++            if(old->seen) goto decline;
++            old->seen=1;seen++;
++            if(old->fields.cents!=row.cents || !pm_eq(old->fields.cells[2],row.cells[2]))
++                if(pm_emit(found,"modified",&row)<0) goto fail;
++        }
++        p=row.next;
++    }
++    if(seen<m->count)
++        for(uint32_t j=0;j<m->count;j++) if(!m->rows[j].seen)
++            if(pm_emit(found,"removed",&m->rows[j].fields)<0) goto fail;
++    return Py_BuildValue("(IN)",count,found);
++decline:
++    Py_DECREF(found);
++    Py_RETURN_NONE;
++fail:
++    Py_DECREF(found);
++    return NULL;
++}

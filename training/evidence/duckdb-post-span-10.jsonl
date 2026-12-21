@@ -1,0 +1,8 @@
+{"edge_cases": 35, "generated_layouts": 64, "accepted": 1529, "refused": 583}
+{"seed": "development-training-duckdb-post-span-10", "profile": "tiny", "exact_changes": 2, "reference": {"accepted": 8, "refused": 0}, "current": {"accepted": 8, "refused": 0}}
+{"seed": "development-training-duckdb-post-span-10", "profile": "medium", "exact_changes": 173, "reference": {"accepted": 3072, "refused": 1024}, "current": {"accepted": 3074, "refused": 1022}}
+{"seed": "development-training-duckdb-post-span-10", "profile": "dense", "exact_changes": 8399, "reference": {"accepted": 18752, "refused": 6248}, "current": {"accepted": 18819, "refused": 6181}}
+{"seed": "development-training-duckdb-post-span-10", "profile": "needle", "exact_changes": 2, "reference": {"accepted": 25000, "refused": 0}, "current": {"accepted": 25000, "refused": 0}}
+{"seed": "development-training-duckdb-post-span-10", "profile": "mixed", "exact_changes": 207, "reference": {"accepted": 19346, "refused": 4836}, "current": {"accepted": 19346, "refused": 4836}}
+{"seed": "development-training-duckdb-post-span-10", "profile": "wide", "exact_changes": 207, "reference": {"accepted": 19346, "refused": 4836}, "current": {"accepted": 19346, "refused": 4836}}
+{"seed": "development-training-duckdb-post-span-10", "profile": "report_storm", "exact_changes": 10259, "reference": {"accepted": 13942, "refused": 0}, "current": {"accepted": 13942, "refused": 0}}

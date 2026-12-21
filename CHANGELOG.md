@@ -1,5 +1,27 @@
 # Changes
 
+## 1.0.0rc2 · Release candidate
+
+- Add native exact scoped CSV changed-key matching for claims, responses and postings, including quoted text and exact integer cents. Preserve the authoritative fallback, independent controls, full reports and the compiler-free build.
+- On the [sealed synthetic key-only benchmark](training/DUCKDB_RESULTS.md), won all seven profiles against pinned single-threaded DuckDB. The benchmark does not measure full reports or establish real vendor compatibility.
+- Document how to call the key-only Python API and verify the installed native path.
+
+## 1.0.0rc1 · Release candidate
+
+- Retain the verified v0.10.0 parser and the dependency-free fallback. Add adversarial regression tests and an independent [qualification study](docs/BENCHMARK_0110.md), including missed speed goals.
+- Verify clean native and compiler-free source-distribution installs, CLI output and bundled demos on Linux, macOS and Windows.
+- Add a [private export pilot](docs/PRIVATE_EXPORT_PILOT.md) and a [demo walkthrough](docs/DEMO_WALKTHROUGH.md). Real vendor exports have not been validated.
+
+## 0.10.0 · Strict compact key preflight
+
+- Store native compact payload cents and seen markers inline. Project selected fields without materializing ignored cells and validate raw money spans exactly. Retain full CSV grammar validation and the standard fallback.
+- Add eight focused regression tests, both backend CI paths and the [sealed comparative study](docs/BENCHMARK_0100.md), including all missed targets.
+
+## 0.9.0 · CSV comparison and memory study
+
+- Added optional Polars and DuckDB comparisons, isolated memory measurements and offline verification of the [study results](docs/BENCHMARK_090.md).
+- Kept the 0.8.1 application behavior and zero runtime dependencies. The full 0.8.1 source archive is preserved alongside earlier versions.
+
 ## 0.8.1 · Posting safeguards
 
 - Reject yes/no posting identifiers and mixed transaction types in accounting mode. Recognize additional document currency labels and require a positive credit indicator when supplied.
